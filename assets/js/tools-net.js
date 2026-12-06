@@ -1017,7 +1017,9 @@ async function ntHttpsCheck() {
     var why = { timeout: '時間切れ（8秒）', refused: '接続拒否', origin: '配信元サーバーに接続できない（Cloudflareのエラー）', error: '接続失敗' };
     var rows = j.tries.map(function (t, i) { return '<tr><td>' + (i + 1) + '回目</td><td>' + (t.ok ? ntBadge('ok', '成功') : ntBadge('ng', why[String(t.reason).split(':')[0]] || '失敗')) + '</td><td>' + t.ms + 'ms</td></tr>'; }).join('');
     var badge = ok.length === j.tries.length ? ntBadge('ok', '接続できます') : ok.length ? ntBadge('warn', j.tries.length + '回中' + ok.length + '回成功') : ntBadge('ng', '接続できません');
-    var how = j.method === 'https-request'
+    var how = j.method === 'tcp-ip'
+      ? 'IPアドレスを直接指定したため、443番にTCPで接続できるかと、その時間を測りました（証明書はドメイン名に対して発行されるため、IPアドレスではHTTPSの暗号化までは確認できません）。'
+      : j.method === 'https-request'
       ? 'このサイトはCloudflare経由で配信されているため、HTTPSの要求を送って応答ヘッダーが返るまでの時間を測りました（Cloudflareの拠点までの時間で、配信元サーバーまでの時間ではありません）。'
       : 'TCPで接続し、TLS（HTTPSの暗号化）の確立が終わるまでの時間を測りました。';
     out.innerHTML = ntCard(ntEsc(host) + '（443番）', badge,
