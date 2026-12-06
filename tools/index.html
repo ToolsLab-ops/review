@@ -48,6 +48,7 @@ description: 消費税・手取り・ローン・割り勘などのお金の計�
   {% for g in groups %}{% assign parts = g | split: ":" %}{% assign items = sorted | where: "cat", parts[0] %}
   <section class="tp-hub-section">
     <h2>{{ parts[1] }}</h2>
+    {% if parts[0] == "network" %}<p class="ns-hub-link"><a href="{{ '/tools/network/' | relative_url }}">ドメインを8項目で順番に調べる →</a></p>{% endif %}
     <div class="tp-related-grid">
       {% for t in items %}<a class="tp-related-card" href="{{ t.url | relative_url }}"><span class="tp-related-name">{{ t.h1 }}</span><span class="tp-related-desc">{{ t.short }}</span></a>
       {% endfor %}

@@ -1,0 +1,147 @@
+---
+layout: null
+permalink: /tools/network/
+title: ネットワーク・セキュリティ診断ツールまとめ｜ドメインを8項目で順番にチェック【無料】
+description: DNS・ドメイン期限・SSL証明書・HTTPS接続・リダイレクト・HTTPヘッダー・セキュリティヘッダー・SPF/DKIM/DMARCを、ドメイン名1つで順番に確認できる無料ツール集。各ツールは単独でも使えます。登録不要。
+---
+{%- assign page_url = page.url | absolute_url -%}
+{%- assign steps = site.data.net_steps.domain -%}
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="google-site-verification" content="6Qwa0FA5N2vR2nP44qoL5Tu5xaOoxwVvAQ-mE9r6MfA" />
+  <title>{{ page.title }} | ToolsLab.</title>
+  <meta name="description" content="{{ page.description }}">
+  <link rel="canonical" href="{{ page_url }}">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{ page.title }}">
+  <meta property="og:description" content="{{ page.description }}">
+  <meta property="og:url" content="{{ page_url }}">
+  <meta property="og:site_name" content="ToolsLab.">
+  <meta property="og:locale" content="ja_JP">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ '/assets/css/home.css' | relative_url }}?v={{ site.time | date: '%Y%m%d%H%M' }}">
+  <link rel="stylesheet" href="{{ '/assets/css/tool-page.css' | relative_url }}?v={{ site.time | date: '%Y%m%d%H%M' }}">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "ItemList",
+        "name": "ドメインを順番に調べるネットワーク・セキュリティ診断",
+        "itemListOrder": "https://schema.org/ItemListOrderAscending",
+        "itemListElement": [{% for s in steps %}{% assign t = site.tools | where: "tool_id", s.id | first %}
+          { "@type": "ListItem", "position": {{ forloop.index }}, "name": {{ t.h1 | jsonify }}, "url": {{ t.url | absolute_url | jsonify }} }{% unless forloop.last %},{% endunless %}{% endfor %}
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "ToolsLab.", "item": "https://toolslab.sambleparker.com/" },
+          { "@type": "ListItem", "position": 2, "name": "無料ツール一覧", "item": "https://toolslab.sambleparker.com/tools/" },
+          { "@type": "ListItem", "position": 3, "name": "ネットワーク・セキュリティ診断", "item": {{ page_url | jsonify }} }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+{% include tp-header.html %}
+<div class="tp-wrap">
+  <nav class="tp-breadcrumb" aria-label="パンくずリスト">
+    <a href="{{ '/' | relative_url }}">ToolsLab.</a><span>›</span><a href="{{ '/tools/' | relative_url }}">無料ツール一覧</a><span>›</span><span>ネットワーク・セキュリティ診断</span>
+  </nav>
+  <h1 class="tp-title">ネットワーク・セキュリティ診断ツール</h1>
+  <p class="tp-lead">自社や取引先のドメインを、DNSからメール認証まで8項目で順番に確認できます。ドメイン名を入れて「順番に調べる」を押すと、1つ目のツールが開き、各ツールの上の「次へ」で同じドメインのまま次の項目へ進めます。それぞれのツールは単独でも使えます。登録は不要です。</p>
+
+  <section class="tp-card ns-start" aria-label="調べるドメイン">
+    <form id="nsForm" class="ns-form" autocomplete="off">
+      <label for="nsDomain">調べるドメイン名（URLを貼り付けても可）</label>
+      <div class="ns-row">
+        <input id="nsDomain" type="text" placeholder="example.com" inputmode="url" spellcheck="false">
+        <button type="submit" class="ns-btn">順番に調べる</button>
+      </div>
+      <p class="ns-hint" id="nsHint">入力すると、下の各ツールへのリンクにもドメイン名が入ります。</p>
+    </form>
+  </section>
+
+  <section class="ns-steps" aria-labelledby="nsStepsTitle">
+    <h2 id="nsStepsTitle">ドメインを調べる順番</h2>
+    <ol class="ns-list">
+      {% for s in steps %}{% assign t = site.tools | where: "tool_id", s.id | first %}
+      <li class="ns-item">
+        <a class="ns-link" data-id="{{ s.id }}" data-input="{{ s.input }}" data-step="{{ forloop.index }}" href="{{ t.url | relative_url }}">
+          <span class="ns-num">{{ forloop.index }}</span>
+          <span class="ns-body"><span class="ns-name">{{ t.h1 }}</span><span class="ns-why">{{ s.why }}</span></span>
+          <span class="ns-go" aria-hidden="true">→</span>
+        </a>
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+
+  <section class="tp-hub-section">
+    <h2>そのほかのネットワークツール</h2>
+    <div class="tp-related-grid">
+      {% for id in site.data.net_steps.others %}{% assign t = site.tools | where: "tool_id", id | first %}{% if t %}<a class="tp-related-card" href="{{ t.url | relative_url }}"><span class="tp-related-name">{{ t.h1 }}</span><span class="tp-related-desc">{{ t.short }}</span></a>
+      {% endif %}{% endfor %}
+    </div>
+  </section>
+
+  <article class="tp-article">
+    <h2>この順番で調べる理由</h2>
+    <p>サイトやメールのトラブルは、「名前が引けない」「ドメインが切れている」「証明書が切れている」「サーバーが応答しない」のように、下の層から順に原因を切り分けると早く特定できます。上の8項目は、その切り分けの順番に並べています。</p>
+    <ul>
+      <li><strong>1〜2（DNS・登録情報）</strong>: ドメインそのものが生きているか。ここで問題があると、以降の項目はすべて失敗します。</li>
+      <li><strong>3〜4（証明書・HTTPS接続）</strong>: Webサイトに安全に接続できるか。</li>
+      <li><strong>5〜7（転送・ヘッダー）</strong>: 接続できた後の設定が適切か。</li>
+      <li><strong>8（メール認証）</strong>: Webとは別系統のメールの設定。なりすまし対策と、Gmail・Yahoo!の送信者要件を確認します。</li>
+    </ul>
+    <h2>入力したドメインの扱い</h2>
+    <p>DNS・登録情報・証明書・メール認証は、ブラウザから公開の問い合わせサービス（Cloudflare・Googleの DNS over HTTPS、RDAP、crt.sh）へ直接問い合わせます。HTTPS接続・リダイレクト・ヘッダーの確認は、ToolsLab.の確認用サーバー（Cloudflare Workers）が相手のサーバーに接続し、ヘッダーと接続結果だけを返します。ページの本文は取得しません。社内向けのアドレス（10.x.x.x・192.168.x.x など）を指すドメインは調べられません。</p>
+    <h2>使うときの注意</h2>
+    <ul>
+      <li>調べてよいのは、自社のドメインや公開されているWebサイトです。ここで行うのは、ふつうのブラウザ閲覧やDNSの問い合わせと同じ範囲の確認だけで、ポートスキャンのような調査は行いません。</li>
+      <li>ポート開放確認は、このページを開いている回線（あなたのIPアドレス）だけを調べます。</li>
+      <li>結果は確認した時点のものです。設定を変えた直後は、DNSのキャッシュで古い値が返ることがあります。</li>
+    </ul>
+  </article>
+
+  <p class="tp-all"><a href="{{ '/tools/' | relative_url }}">無料ツールをすべて見る →</a></p>
+</div>
+{% include tp-footer.html %}
+<script>
+(function () {
+  var input = document.getElementById('nsDomain');
+  var links = Array.prototype.slice.call(document.querySelectorAll('.ns-link'));
+  function norm(v) {
+    v = (v || '').trim().replace(/^[a-z][a-z0-9+.-]*:\/\//i, '').replace(/^[^@\s\/]*@/, '').split(/[\/?#\s]/)[0];
+    return v.replace(/:\d+$/, '').replace(/\.$/, '').toLowerCase();
+  }
+  function valueFor(kind, d) { return kind === 'http' ? 'http://' + d + '/' : kind === 'https' ? 'https://' + d + '/' : d; }
+  function hrefFor(a, d) {
+    var base = a.getAttribute('href').split('?')[0];
+    return d ? base + '?q=' + encodeURIComponent(valueFor(a.dataset.input, d)) + '&seq=' + encodeURIComponent(d) : base;
+  }
+  function update() {
+    var d = norm(input.value);
+    links.forEach(function (a) { a.setAttribute('href', hrefFor(a, d)); });
+    document.getElementById('nsHint').textContent = d ? '各ツールへのリンクに「' + d + '」が入りました。どの項目からでも始められます。' : '入力すると、下の各ツールへのリンクにもドメイン名が入ります。';
+    try { if (d) sessionStorage.setItem('nsDomain', d); } catch (e) { }
+  }
+  input.addEventListener('input', update);
+  document.getElementById('nsForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var d = norm(input.value);
+    if (!d || d.indexOf('.') < 0) { input.focus(); document.getElementById('nsHint').textContent = 'ドメイン名を入力してください（例: example.com）。'; return; }
+    location.href = hrefFor(links[0], d);
+  });
+  try { var saved = sessionStorage.getItem('nsDomain'); if (saved && !input.value) { input.value = saved; update(); } } catch (e) { }
+})();
+</script>
+</body>
+</html>

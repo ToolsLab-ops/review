@@ -1,0 +1,41 @@
+# ネットワーク診断の「順番に調べる」手順（/tools/network/ と各ツールページの案内バーで共用）
+# input: domain = ドメイン名をそのまま渡す / http = http://ドメイン/ / https = https://ドメイン/
+domain:
+  - id: dns-lookup
+    input: domain
+    label: DNSレコード
+    why: ドメインが正しいIPアドレスを指しているか、メールの配送先（MX）やTXTレコードを確認します。ほかの診断の前提になるので最初に見ます。
+  - id: whois
+    input: domain
+    label: ドメイン登録情報
+    why: 有効期限までの残り日数とレジストラを確認します。期限切れはサイトもメールも同時に止まる、いちばん影響の大きい事故です。
+  - id: ssl-ct
+    input: domain
+    label: SSL証明書
+    why: 公開ログ（CTログ）から、有効な証明書の発行元と期限を確認します。見覚えのない発行がないかも分かります。
+  - id: https-check
+    input: domain
+    label: HTTPS疎通
+    why: 443番でHTTPS接続できるかと応答時間を測ります。証明書があっても、サーバーが応答しなければ表示できません。
+  - id: redirect
+    input: http
+    label: リダイレクト
+    why: http:// から入ったときに https:// へ転送されるか、転送が何回重なっているかを確認します。
+  - id: http-header
+    input: https
+    label: HTTPヘッダー
+    why: ステータスコードと応答ヘッダーを確認します。キャッシュ設定やサーバーの種類もここで分かります。
+  - id: sec-header
+    input: https
+    label: セキュリティヘッダー
+    why: HSTS・CSPなど、ブラウザ側の防御を有効にするヘッダーを採点します。
+  - id: mail-auth
+    input: domain
+    label: メール認証（SPF・DKIM・DMARC）
+    why: なりすましメール対策の設定を確認します。Gmail・Yahoo!の送信者要件を満たしているかも判定します。
+others:
+  - my-ip
+  - port-check
+  - ip-info
+  - subnet
+  - punycode
