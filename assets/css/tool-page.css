@@ -58,3 +58,35 @@
 .tp-embed .tp-embed-credit { display: block; margin: 0; padding: 8px 16px 12px; text-align: right; font-size: .75rem; }
 .tp-embed .tp-embed-credit a { color: var(--muted); text-decoration: none; font-weight: 700; }
 .tp-embed .tp-embed-credit a:hover { color: var(--blue); }
+
+/* ネットワーク診断まとめ（/tools/network/）と順番案内バー（2026-12-07） */
+.ns-start { padding: 20px 22px; }
+.ns-form label { display: block; font-weight: 700; font-size: .9rem; margin-bottom: 8px; }
+.ns-row { display: flex; gap: 8px; }
+.ns-row input { flex: 1; min-width: 0; font-size: 1rem; font-family: monospace; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 10px; }
+.ns-btn { flex: none; padding: 10px 18px; border: 0; border-radius: 10px; background: var(--blue); color: #fff; font-weight: 700; font-size: .95rem; cursor: pointer; }
+.ns-hint { margin: 8px 0 0; font-size: .8rem; color: var(--muted); }
+.ns-steps h2 { font-size: 1.15rem; font-weight: 800; margin: 0 0 12px; }
+.ns-list { list-style: none; padding: 0; margin: 0 0 40px; display: grid; gap: 10px; }
+.ns-link { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 1.5px solid var(--border); border-radius: 12px; background: var(--white); color: var(--text); text-decoration: none; transition: border-color .15s, box-shadow .15s; }
+.ns-link:hover { border-color: var(--blue-md); box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+.ns-num { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--blue); color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: .9rem; }
+.ns-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.ns-name { font-weight: 800; font-size: .95rem; }
+.ns-why { font-size: .8rem; color: var(--muted); line-height: 1.6; }
+.ns-go { flex: none; color: var(--blue); font-weight: 800; }
+.ns-hub-link { margin: -4px 0 12px; font-size: .88rem; }
+.ns-hub-link a { color: var(--blue); font-weight: 700; }
+.ns-bar { border: 1.5px solid var(--blue-md); border-radius: 14px; background: var(--white); padding: 12px 14px; margin: 0 0 16px; }
+.ns-bar-head { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; margin-bottom: 8px; }
+.ns-bar-title { font-weight: 800; font-size: .85rem; }
+.ns-bar-domain { font-family: monospace; font-size: .85rem; color: var(--blue); word-break: break-all; }
+.ns-chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+.ns-chip { flex: none; display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border: 1px solid var(--border); border-radius: 999px; font-size: .75rem; color: var(--muted); text-decoration: none; white-space: nowrap; }
+.ns-chip span { font-weight: 800; }
+.ns-chip.is-done { color: var(--text); }
+.ns-chip.is-current { background: var(--blue); border-color: var(--blue); color: #fff; }
+.ns-bar-nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 10px; font-size: .85rem; }
+.ns-bar-nav a { color: var(--blue); text-decoration: none; font-weight: 700; }
+.ns-next { margin-left: auto; text-align: right; }
+@media (max-width: 600px) { .ns-row { flex-direction: column; } .ns-btn { width: 100%; } .ns-bar-nav { flex-direction: column-reverse; } .ns-next { margin-left: 0; text-align: left; } }

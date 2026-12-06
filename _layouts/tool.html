@@ -68,6 +68,8 @@ layout: null
   <h1 class="tp-title">{{ page.h1 }}</h1>
   <p class="tp-lead">{{ page.lead }}</p>
 
+  <div class="ns-bar" id="nsBar" hidden></div>
+
   <section class="tp-card" aria-label="{{ page.h1 }}">
     <div class="bubble-tool-body" id="toolBody"><noscript>このツールはJavaScriptを有効にしてご利用ください。</noscript></div>
     <div class="contextual-ads" id="toolAds" style="display:none"></div>
@@ -124,6 +126,7 @@ layout: null
       <a class="tp-related-card" href="{{ rt.url | relative_url }}"><span class="tp-related-name">{{ rt.h1 }}</span><span class="tp-related-desc">{{ rt.short }}</span></a>
       {% endif %}{% endfor %}
     </div>
+    {% if page.cat == "network" %}<p class="tp-all"><a href="{{ '/tools/network/' | relative_url }}">ネットワーク・セキュリティ診断ツールをまとめて見る →</a></p>{% endif %}
     <p class="tp-all"><a href="{{ '/tools/' | relative_url }}">無料ツールをすべて見る →</a></p>
   </section>
   {% endif %}
@@ -135,5 +138,7 @@ layout: null
 <script src="{{ '/assets/js/tools.js' | relative_url }}?v={{ site.time | date: '%Y%m%d%H%M' }}"></script>
 <script src="{{ '/assets/js/tools-net.js' | relative_url }}?v={{ site.time | date: '%Y%m%d%H%M' }}"></script>
 <script src="{{ '/assets/js/tool-page.js' | relative_url }}?v={{ site.time | date: '%Y%m%d%H%M' }}"></script>
+{% if page.cat == "network" %}<script>window.NET_STEPS = {{ site.data.net_steps.domain | jsonify }};</script>
+<script src="{{ '/assets/js/net-seq.js' | relative_url }}?v={{ site.time | date: '%Y%m%d%H%M' }}"></script>{% endif %}
 </body>
 </html>
