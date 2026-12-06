@@ -566,8 +566,9 @@ async function ntIpInfo() {
       out.innerHTML = ntCard('IPアドレス情報', '', '<div class="nt-tblwrap"><table class="nt-tbl">' + rows + '</table></div><div class="nt-note">グローバルIPアドレスではないため、インターネット上の登録情報（管理組織・AS番号など）はありません。</div>');
       return;
     }
-    var info = await Promise.all([ntPtr(ip), ntAsn(ip).catch(function () { return null; }), ntFetchT('https://rdap.org/ip/' + encodeURIComponent(o ? ip : ntV6Str(g)), {}, 15000).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })]);
-    var ptr = info[0], asn = info[1], rd = info[2];
+    var ipStr = o ? ip : ntV6Str(g);
+    var info = await Promise.all([ntCloudMatch(ipStr).catch(function () { return null; }), ntPtr(ip), ntAsn(ip).catch(function () { return null; }), ntFetchT('https://rdap.org/ip/' + encodeURIComponent(o ? ip : ntV6Str(g)), {}, 15000).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })]);
+    var cloud = info[0], ptr = info[1], asn = info[2], rd = info[3];
     rows += '<tr><th>ホスト名（逆引き）</th><td>' + ntEsc(ptr || '設定なし') + '</td></tr>';
     if (asn) rows += '<tr><th>AS番号</th><td>AS' + ntEsc(asn.asn) + ' ' + ntEsc(asn.name || '') + '</td></tr><tr><th>経路（プレフィックス）</th><td>' + ntEsc(asn.prefix) + '</td></tr><tr><th>国</th><td>' + ntEsc(ntCountry(asn.cc)) + '</td></tr><tr><th>地域インターネットレジストリ</th><td>' + ntEsc((asn.registry || '').toUpperCase()) + '</td></tr>';
     if (rd) {
@@ -581,8 +582,9 @@ async function ntIpInfo() {
         '<tr><th>割り当て範囲</th><td>' + ntEsc((rd.startAddress || '') + ' – ' + (rd.endAddress || '')) + '</td></tr>' +
         (org ? '<tr><th>管理組織</th><td>' + ntEsc(org) + '</td></tr>' : '');
     }
-    out.innerHTML = ntCard('IPアドレス情報', '', '<div class="nt-tblwrap"><table class="nt-tbl">' + rows + '</table></div>') +
-      '<div class="nt-note">逆引きとAS番号はDNS（Team Cymru）、ネットワーク名と管理組織はRDAP（rdap.org経由で各地域レジストリ）から取得しています。国はIPアドレスの登録国で、利用者の実際の所在地とは異なることがあります。</div>';
+    rows += ntCloudRows(cloud, asn);
+    out.innerHTML = ntCard('IPアドレス情報', '', '<div class="nt-tblwrap"><table class="nt-tbl">' + rows + '</table></div>') + ntCloudGuide(cloud, ipStr, ptr) +
+      '<div class="nt-note">逆引きとAS番号はDNS（Team Cymru）、ネットワーク名と管理組織はRDAP（rdap.org経由で各地域レジストリ）から取得しています。国はIPアドレスの登録国で、利用者の実際の所在地とは異なることがあります。クラウドの判定は各社が公開しているIP範囲（AWS ip-ranges.json' + (cloud && cloud.db && cloud.db.awsDate ? ' 更新 ' + ntEsc(cloud.db.awsDate.slice(0, 10)) : '') + '・Google Cloud・Oracle Cloud・Cloudflare）によります。</div>';
   } catch (e) { out.innerHTML = ntErr(ntEsc(e.message)); }
   finally { btn.disabled = false; }
 }
@@ -1046,3 +1048,92 @@ async function ntHttpsCheck() {
   });
 })();
 Object.assign(NT_RUN, { 'http-header': ['hhUrl', ntHttpHeader], 'redirect': ['rdUrl', ntRedirect], 'sec-header': ['shUrl', ntSecHeader], 'https-check': ['hcHost', ntHttpsCheck], 'port-check': ['pkPort', null] });
+
+/* ════ クラウド判定（2026-12-07）════
+   各社が公開しているIP範囲から、AWS・Google Cloud・Oracle Cloud・Cloudflareのどれか、リージョン・サービスを判定する。
+   AWS・OracleはCORS対応のためブラウザから直接、Google Cloud・CloudflareはWorkerの /v1/ranges 経由で取得。
+   公開IP範囲にアカウントの情報は含まれないため、アカウント・サーバーの特定はできない（自社アカウント内で探すコマンドを案内する）。 */
+var NT_CLOUD = null;
+var NT_AWS_REGION = { 'ap-northeast-1': '東京', 'ap-northeast-3': '大阪', 'ap-northeast-2': 'ソウル', 'ap-east-1': '香港', 'ap-southeast-1': 'シンガポール', 'ap-southeast-2': 'シドニー', 'ap-south-1': 'ムンバイ', 'us-east-1': 'バージニア北部', 'us-east-2': 'オハイオ', 'us-west-1': '北カリフォルニア', 'us-west-2': 'オレゴン', 'eu-west-1': 'アイルランド', 'eu-central-1': 'フランクフルト', 'eu-west-2': 'ロンドン', 'GLOBAL': '全世界共通' };
+var NT_AWS_SVC = { EC2: 'EC2（仮想サーバー。Elastic IP・ロードバランサー・NATゲートウェイなどもここに含まれます）', CLOUDFRONT: 'CloudFront（CDN）', CLOUDFRONT_ORIGIN_FACING: 'CloudFront（配信元への接続用）', S3: 'S3（ストレージ）', API_GATEWAY: 'API Gateway', GLOBALACCELERATOR: 'Global Accelerator', ROUTE53: 'Route 53（DNS）', ROUTE53_HEALTHCHECKS: 'Route 53 ヘルスチェック', ROUTE53_RESOLVER: 'Route 53 Resolver', DYNAMODB: 'DynamoDB', EC2_INSTANCE_CONNECT: 'EC2 Instance Connect', WORKSPACES_GATEWAYS: 'WorkSpaces', CODEBUILD: 'CodeBuild', AMAZON: 'AWS全体（サービスの区別なし）' };
+function ntIpBig(ip) {
+  var o = ntV4(ip);
+  if (o) return { v: 4, n: BigInt(((o[0] << 24) >>> 0) + (o[1] << 16) + (o[2] << 8) + o[3]) };
+  var g = ntV6(ip);
+  if (!g) return null;
+  var n = BigInt(0);
+  g.forEach(function (x) { n = (n << BigInt(16)) + BigInt(x); });
+  return { v: 6, n: n };
+}
+function ntCidrLen(cidr, a) {
+  var p = String(cidr).split('/'), b = ntIpBig(p[0]);
+  if (!b || b.v !== a.v) return -1;
+  var len = +p[1], sh = BigInt((a.v === 4 ? 32 : 128) - len);
+  return (b.n >> sh) === (a.n >> sh) ? len : -1;
+}
+function ntCloudLoad() {
+  if (NT_CLOUD) return NT_CLOUD;
+  var direct = function (url) { return ntFetchT(url, {}, 30000).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).catch(function () { return null; }); };
+  var api = function (path) { return ntApi(path).catch(function () { return null; }); };
+  NT_CLOUD = Promise.all([direct('https://ip-ranges.amazonaws.com/ip-ranges.json'), api('/v1/ranges?src=gcp'), direct('https://docs.oracle.com/en-us/iaas/tools/public_ip_ranges.json'), api('/v1/ranges?src=cloudflare')]).then(function (r) {
+    var list = [];
+    if (r[0]) {
+      (r[0].prefixes || []).forEach(function (p) { list.push(['aws', p.ip_prefix, p.region, p.service]); });
+      (r[0].ipv6_prefixes || []).forEach(function (p) { list.push(['aws', p.ipv6_prefix, p.region, p.service]); });
+    }
+    if (r[1]) (r[1].prefixes || []).forEach(function (p) { list.push(['gcp', p.ipv4Prefix || p.ipv6Prefix, p.scope, p.service]); });
+    if (r[2]) (r[2].regions || []).forEach(function (rg) { (rg.cidrs || []).forEach(function (c) { list.push(['oci', c.cidr, rg.region, (c.tags || []).join(',')]); }); });
+    if (r[3]) (r[3].prefixes || []).forEach(function (c) { list.push(['cf', c, '', '']); });
+    return { list: list, ok: { aws: !!r[0], gcp: !!r[1], oci: !!r[2], cf: !!r[3] }, awsDate: r[0] && r[0].createDate };
+  });
+  return NT_CLOUD;
+}
+async function ntCloudMatch(ip) {
+  var a = ntIpBig(ip);
+  if (!a) return null;
+  var db = await ntCloudLoad();
+  var hits = db.list.map(function (x) { return { p: x, len: ntCidrLen(x[1], a) }; }).filter(function (h) { return h.len >= 0; });
+  if (!hits.length) return { db: db, provider: null };
+  hits.sort(function (x, y) { return y.len - x.len; });
+  var top = hits[0].p, provider = top[0];
+  var same = hits.filter(function (h) { return h.p[0] === provider; });
+  var svcs = [];
+  same.forEach(function (h) { if (h.p[3] && svcs.indexOf(h.p[3]) < 0) svcs.push(h.p[3]); });
+  if (provider === 'aws' && svcs.length > 1) svcs = svcs.filter(function (s) { return s !== 'AMAZON'; });
+  return { db: db, provider: provider, prefix: top[1], region: top[2], services: svcs };
+}
+function ntCloudRows(c, asn) {
+  if (!c) return '';
+  if (!c.provider) {
+    var ms = asn && String(asn.asn) === '8075';
+    return '<tr><th>クラウド</th><td>' + (ms ? ntBadge('info', 'Microsoft') + ' AS8075（Microsoft）のネットワークです。Azureの可能性があります。' : '主要クラウド（AWS・Google Cloud・Oracle Cloud・Cloudflare）の公開範囲には該当しません') + '</td></tr>';
+  }
+  var name = { aws: 'AWS', gcp: 'Google Cloud', oci: 'Oracle Cloud', cf: 'Cloudflare' }[c.provider];
+  var reg = c.region ? (c.provider === 'aws' && NT_AWS_REGION[c.region] ? c.region + '（' + NT_AWS_REGION[c.region] + '）' : c.region) : '';
+  var svc = c.services.map(function (s) { return c.provider === 'aws' ? (NT_AWS_SVC[s] || s) : s; }).join('、');
+  return '<tr><th>クラウド</th><td>' + ntBadge('ok', name) + '</td></tr>' +
+    (reg ? '<tr><th>リージョン</th><td>' + ntEsc(reg) + '</td></tr>' : '') +
+    (svc ? '<tr><th>サービス</th><td>' + ntEsc(svc) + '</td></tr>' : '') +
+    '<tr><th>該当する公開範囲</th><td>' + ntEsc(c.prefix) + '</td></tr>';
+}
+function ntCloudGuide(c, ip, ptr) {
+  if (!c || !c.provider) return '';
+  if (c.provider === 'cf') return ntCard('Cloudflareの範囲です', '', '<div>このIPはCloudflareのものです。サイトがCloudflare経由で配信されている場合、実際のサーバー（配信元）のIPアドレスは隠れていて、ここからは分かりません。</div>');
+  if (c.provider !== 'aws') return ntCard((c.provider === 'gcp' ? 'Google Cloud' : 'Oracle Cloud') + 'の範囲です', '', '<div>公開されているIP範囲には、どのプロジェクト・アカウントが使っているかの情報は含まれません。自社で使っているIPかどうかは、自社の管理画面のIPアドレス一覧で確認してください。</div>');
+  var r = c.region && c.region !== 'GLOBAL' ? c.region : 'ap-northeast-1';
+  var ec2 = c.services.indexOf('EC2') >= 0;
+  var shared = !ec2 && c.services.some(function (s) { return /CLOUDFRONT|S3|API_GATEWAY|GLOBALACCELERATOR/.test(s); });
+  var ec2ptr = ptr && /^ec2-[\d-]+\..*compute\.amazonaws\.com\.?$/.test(ptr);
+  var body = '<div>AWSが公開しているIP範囲（ip-ranges.json）で分かるのは、<b>リージョンとサービス</b>までです。どのAWSアカウントが使っているかの情報は含まれないため、<b>外部からアカウントやサーバーを特定することはできません</b>。</div>';
+  if (shared) {
+    body += '<div style="margin-top:8px">このIPは ' + ntEsc(c.services.join('・')) + ' の範囲で、多くの利用者が同じIPを共用しています。IPからはサーバーを特定できないため、アクセス先のドメイン名（ログのHostヘッダーなど）から調べてください。</div>';
+  } else {
+    if (ec2ptr) body += '<div style="margin-top:8px">逆引きのホスト名が「ec2-…compute.amazonaws.com」なので、EC2のパブリックIP（インスタンス、またはElastic IP）の可能性が高いです。</div>';
+    body += '<div style="margin-top:8px"><b>自社のAWSアカウントのどれかで使っているIPなら</b>、各アカウントで次のコマンド（AWS CLI・読み取りのみ）を実行すると見つかります。リージョンは上の判定結果を入れてあります。</div>' +
+      '<div class="nt-code"># 1. EC2インスタンスのパブリックIPか\naws ec2 describe-instances --region ' + ntEsc(r) + ' --filters Name=ip-address,Values=' + ntEsc(ip) + ' --query "Reservations[].Instances[].[InstanceId,State.Name,Tags[?Key==\'Name\']|[0].Value]"\n\n# 2. Elastic IPとして確保されているか（自社のものでなければ「見つからない」エラー）\naws ec2 describe-addresses --region ' + ntEsc(r) + ' --public-ips ' + ntEsc(ip) + '\n\n# 3. ロードバランサー・NATゲートウェイなど、インスタンス以外に付いているか\naws ec2 describe-network-interfaces --region ' + ntEsc(r) + ' --filters Name=association.public-ip,Values=' + ntEsc(ip) + ' --query "NetworkInterfaces[].[OwnerId,InterfaceType,Description,Attachment.InstanceId]"</div>' +
+      '<div class="nt-note">3の結果の OwnerId がAWSアカウントID、InterfaceType・Description で何に付いているか（ロードバランサーならその名前）が分かります。アカウントが複数ある場合は、プロファイルを切り替えて順に実行します。</div>' +
+      '<div class="nt-code">for p in $(aws configure list-profiles); do echo "== $p"; aws ec2 describe-network-interfaces --profile "$p" --region ' + ntEsc(r) + ' --filters Name=association.public-ip,Values=' + ntEsc(ip) + ' --query "NetworkInterfaces[].[OwnerId,InterfaceType,Description]" --output text; done</div>';
+  }
+  body += '<div class="nt-note">自社のものではなく、不正なアクセス元などとして調べている場合は、AWSの不正利用（Abuse）の報告窓口へ、IPアドレス・日時（タイムゾーン付き）・ログを添えて報告してください。</div>';
+  return ntCard('AWSのどのサーバーかを調べる', '', body);
+}

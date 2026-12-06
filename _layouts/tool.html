@@ -138,7 +138,7 @@ layout: null
 <script src="{{ '/assets/js/tools.js' | relative_url }}?v={{ site.time | date: '%Y%m%d%H%M' }}"></script>
 <script src="{{ '/assets/js/tools-net.js' | relative_url }}?v={{ site.time | date: '%Y%m%d%H%M' }}"></script>
 <script src="{{ '/assets/js/tool-page.js' | relative_url }}?v={{ site.time | date: '%Y%m%d%H%M' }}"></script>
-{% if page.cat == "network" %}<script>window.NET_STEPS = {{ site.data.net_steps.domain | jsonify }};</script>
+{% if page.cat == "network" %}<script>window.NET_STEPS = { domain: {{ site.data.net_steps.domain | jsonify }}, ip: {{ site.data.net_steps.ip | jsonify }} };</script>
 <script src="{{ '/assets/js/net-seq.js' | relative_url }}?v={{ site.time | date: '%Y%m%d%H%M' }}"></script>{% endif %}
 </body>
 </html>

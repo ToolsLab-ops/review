@@ -33,6 +33,24 @@ domain:
     input: domain
     label: メール認証（SPF・DKIM・DMARC）
     why: なりすましメール対策の設定を確認します。Gmail・Yahoo!の送信者要件を満たしているかも判定します。
+# IPアドレスから調べる手順（2026-12-07 hiro「IPだけが分かって、どのAWSアカウントのどこのサーバーかわからないので特定」）
+ip:
+  - id: ip-info
+    input: ip
+    label: IP情報・クラウド判定
+    why: 管理組織・AS番号・逆引きに加え、AWS・Google Cloudなどのどのリージョン・サービスかを判定します。AWSなら自社アカウントで探すコマンドも表示します。
+  - id: https-check
+    input: ip
+    label: HTTPS疎通
+    why: そのIPでWebサーバーが動いているか（443番に接続できるか）を確認します。
+  - id: redirect
+    input: http
+    label: リダイレクト
+    why: http://IPアドレス/ に接続して、転送先のドメイン名が分かることがあります。
+  - id: http-header
+    input: http
+    label: HTTPヘッダー
+    why: Serverヘッダーなどから、動いているソフトやロードバランサーの種類が分かることがあります。
 others:
   - my-ip
   - port-check

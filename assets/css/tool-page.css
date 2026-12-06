@@ -94,3 +94,5 @@
 /* ヘッダーのメニューを折り返さない（「ネットワーク診断」追加でスマホ幅に収まらなかった・2026-12-07） */
 .site-nav a { white-space: nowrap; }
 @media (max-width: 600px) { .hdr-inner { padding: 0 12px; } .logo { font-size: 1rem; } .site-nav { gap: 2px; } .site-nav a { padding: 5px 6px; font-size: .75rem; } }
+.ns-intro { font-size: .9rem; color: var(--muted); line-height: 1.8; margin: 0 0 14px; }
+.ns-steps .tp-card { margin-bottom: 16px; }

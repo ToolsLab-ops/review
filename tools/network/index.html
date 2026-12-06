@@ -1,11 +1,12 @@
 ---
 layout: null
 permalink: /tools/network/
-title: ネットワーク・セキュリティ診断ツールまとめ｜ドメインを8項目で順番にチェック【無料】
-description: DNS・ドメイン期限・SSL証明書・HTTPS接続・リダイレクト・HTTPヘッダー・セキュリティヘッダー・SPF/DKIM/DMARCを、ドメイン名1つで順番に確認できる無料ツール集。各ツールは単独でも使えます。登録不要。
+title: ネットワーク・セキュリティ診断ツールまとめ｜ドメイン・IPアドレスから順番に調べる【無料】
+description: DNS・ドメイン期限・SSL証明書・HTTPS接続・リダイレクト・ヘッダー・SPF/DKIM/DMARCをドメイン名1つで順番に確認。IPアドレスからは、AWS・Google Cloudのリージョン・サービスの判定と、自社AWSアカウントで探す手順まで。登録不要の無料ツール集。
 ---
 {%- assign page_url = page.url | absolute_url -%}
 {%- assign steps = site.data.net_steps.domain -%}
+{%- assign ipsteps = site.data.net_steps.ip -%}
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -56,10 +57,10 @@ description: DNS・ドメイン期限・SSL証明書・HTTPS接続・リダイ�
     <a href="{{ '/' | relative_url }}">ToolsLab.</a><span>›</span><a href="{{ '/tools/' | relative_url }}">無料ツール一覧</a><span>›</span><span>ネットワーク・セキュリティ診断</span>
   </nav>
   <h1 class="tp-title">ネットワーク・セキュリティ診断ツール</h1>
-  <p class="tp-lead">自社や取引先のドメインを、DNSからメール認証まで8項目で順番に確認できます。ドメイン名を入れて「順番に調べる」を押すと、1つ目のツールが開き、各ツールの上の「次へ」で同じドメインのまま次の項目へ進めます。それぞれのツールは単独でも使えます。登録は不要です。</p>
+  <p class="tp-lead">自社や取引先のドメインを、DNSからメール認証まで8項目で順番に確認できます。ドメイン名を入れて「順番に調べる」を押すと、1つ目のツールが開き、各ツールの上の「次へ」で同じドメインのまま次の項目へ進めます。IPアドレスだけが分かっている場合は、下の「IPアドレスから調べる」から始められます。それぞれのツールは単独でも使えます。登録は不要です。</p>
 
-  <section class="tp-card ns-start" aria-label="調べるドメイン">
-    <form id="nsForm" class="ns-form" autocomplete="off">
+  <section class="tp-card ns-start" id="ns-domain" aria-label="調べるドメイン">
+    <form id="nsForm" class="ns-form" data-flow="domain" autocomplete="off">
       <label for="nsDomain">調べるドメイン名（URLを貼り付けても可）</label>
       <div class="ns-row">
         <input id="nsDomain" type="text" placeholder="example.com" inputmode="url" spellcheck="false">
@@ -74,7 +75,34 @@ description: DNS・ドメイン期限・SSL証明書・HTTPS接続・リダイ�
     <ol class="ns-list">
       {% for s in steps %}{% assign t = site.tools | where: "tool_id", s.id | first %}
       <li class="ns-item">
-        <a class="ns-link" data-id="{{ s.id }}" data-input="{{ s.input }}" data-step="{{ forloop.index }}" href="{{ t.url | relative_url }}">
+        <a class="ns-link" data-flow="domain" data-id="{{ s.id }}" data-input="{{ s.input }}" data-step="{{ forloop.index }}" href="{{ t.url | relative_url }}">
+          <span class="ns-num">{{ forloop.index }}</span>
+          <span class="ns-body"><span class="ns-name">{{ t.h1 }}</span><span class="ns-why">{{ s.why }}</span></span>
+          <span class="ns-go" aria-hidden="true">→</span>
+        </a>
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+
+
+  <section class="ns-steps" id="ns-ip" aria-labelledby="nsIpTitle">
+    <h2 id="nsIpTitle">IPアドレスから調べる</h2>
+    <p class="ns-intro">アクセスログやアラートにIPアドレスだけが残っていて、どこのサーバーか分からないときの手順です。AWSのIPなら、リージョンとサービスを判定し、自社のどのAWSアカウントで使っているかを探すコマンドを表示します。</p>
+    <div class="tp-card ns-start">
+      <form id="nsIpForm" class="ns-form" data-flow="ip" autocomplete="off">
+        <label for="nsIp">調べるIPアドレス</label>
+        <div class="ns-row">
+          <input id="nsIp" type="text" placeholder="例: 54.250.0.10" inputmode="decimal" spellcheck="false">
+          <button type="submit" class="ns-btn">順番に調べる</button>
+        </div>
+        <p class="ns-hint" id="nsIpHint">IPv4・IPv6のどちらにも対応しています。</p>
+      </form>
+    </div>
+    <ol class="ns-list">
+      {% for s in ipsteps %}{% assign t = site.tools | where: "tool_id", s.id | first %}
+      <li class="ns-item">
+        <a class="ns-link" data-flow="ip" data-id="{{ s.id }}" data-input="{{ s.input }}" data-step="{{ forloop.index }}" href="{{ t.url | relative_url }}">
           <span class="ns-num">{{ forloop.index }}</span>
           <span class="ns-body"><span class="ns-name">{{ t.h1 }}</span><span class="ns-why">{{ s.why }}</span></span>
           <span class="ns-go" aria-hidden="true">→</span>
@@ -116,31 +144,38 @@ description: DNS・ドメイン期限・SSL証明書・HTTPS接続・リダイ�
 {% include tp-footer.html %}
 <script>
 (function () {
-  var input = document.getElementById('nsDomain');
-  var links = Array.prototype.slice.call(document.querySelectorAll('.ns-link'));
-  function norm(v) {
-    v = (v || '').trim().replace(/^[a-z][a-z0-9+.-]*:\/\//i, '').replace(/^[^@\s\/]*@/, '').split(/[\/?#\s]/)[0];
+  function norm(v, flow) {
+    v = (v || '').trim();
+    if (flow === 'ip') return v.replace(/^\[|\]$/g, '').replace(/\s/g, '').toLowerCase();
+    v = v.replace(/^[a-z][a-z0-9+.-]*:\/\//i, '').replace(/^[^@\s\/]*@/, '').split(/[\/?#\s]/)[0];
     return v.replace(/:\d+$/, '').replace(/\.$/, '').toLowerCase();
   }
-  function valueFor(kind, d) { return kind === 'http' ? 'http://' + d + '/' : kind === 'https' ? 'https://' + d + '/' : d; }
-  function hrefFor(a, d) {
-    var base = a.getAttribute('href').split('?')[0];
-    return d ? base + '?q=' + encodeURIComponent(valueFor(a.dataset.input, d)) + '&seq=' + encodeURIComponent(d) : base;
+  function valid(d, flow) { return flow === 'ip' ? (/^\d{1,3}(\.\d{1,3}){3}$/.test(d) || (d.indexOf(':') >= 0 && /^[0-9a-f:.]+$/.test(d))) : (d && d.indexOf('.') > 0); }
+  function valueFor(kind, d) { var h = d.indexOf(':') >= 0 ? '[' + d + ']' : d; return kind === 'http' ? 'http://' + h + '/' : kind === 'https' ? 'https://' + h + '/' : d; }
+  function setup(formId, inputId, hintId, flow, store, hintDefault) {
+    var input = document.getElementById(inputId), hint = document.getElementById(hintId);
+    var links = Array.prototype.slice.call(document.querySelectorAll('.ns-link[data-flow="' + flow + '"]'));
+    function hrefFor(a, d) {
+      var base = a.getAttribute('href').split('?')[0];
+      return d ? base + '?q=' + encodeURIComponent(valueFor(a.dataset.input, d)) + '&seq=' + encodeURIComponent(d) + (flow === 'ip' ? '&flow=ip' : '') : base;
+    }
+    function update() {
+      var d = norm(input.value, flow), ok = valid(d, flow);
+      links.forEach(function (a) { a.setAttribute('href', hrefFor(a, ok ? d : '')); });
+      hint.textContent = ok ? '各ツールへのリンクに「' + d + '」が入りました。どの項目からでも始められます。' : hintDefault;
+      try { if (ok) sessionStorage.setItem(store, d); } catch (e) { }
+    }
+    input.addEventListener('input', update);
+    document.getElementById(formId).addEventListener('submit', function (e) {
+      e.preventDefault();
+      var d = norm(input.value, flow);
+      if (!valid(d, flow)) { input.focus(); hint.textContent = flow === 'ip' ? 'IPアドレスを入力してください（例: 54.250.0.10）。' : 'ドメイン名を入力してください（例: example.com）。'; return; }
+      location.href = hrefFor(links[0], d);
+    });
+    try { var saved = sessionStorage.getItem(store); if (saved && !input.value) { input.value = saved; update(); } } catch (e) { }
   }
-  function update() {
-    var d = norm(input.value);
-    links.forEach(function (a) { a.setAttribute('href', hrefFor(a, d)); });
-    document.getElementById('nsHint').textContent = d ? '各ツールへのリンクに「' + d + '」が入りました。どの項目からでも始められます。' : '入力すると、下の各ツールへのリンクにもドメイン名が入ります。';
-    try { if (d) sessionStorage.setItem('nsDomain', d); } catch (e) { }
-  }
-  input.addEventListener('input', update);
-  document.getElementById('nsForm').addEventListener('submit', function (e) {
-    e.preventDefault();
-    var d = norm(input.value);
-    if (!d || d.indexOf('.') < 0) { input.focus(); document.getElementById('nsHint').textContent = 'ドメイン名を入力してください（例: example.com）。'; return; }
-    location.href = hrefFor(links[0], d);
-  });
-  try { var saved = sessionStorage.getItem('nsDomain'); if (saved && !input.value) { input.value = saved; update(); } } catch (e) { }
+  setup('nsForm', 'nsDomain', 'nsHint', 'domain', 'nsDomain', '入力すると、下の各ツールへのリンクにもドメイン名が入ります。');
+  setup('nsIpForm', 'nsIp', 'nsIpHint', 'ip', 'nsIp', 'IPv4・IPv6のどちらにも対応しています。');
 })();
 </script>
 </body>
