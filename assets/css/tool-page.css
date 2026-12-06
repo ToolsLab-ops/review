@@ -90,3 +90,7 @@
 .ns-bar-nav a { color: var(--blue); text-decoration: none; font-weight: 700; }
 .ns-next { margin-left: auto; text-align: right; }
 @media (max-width: 600px) { .ns-row { flex-direction: column; } .ns-btn { width: 100%; } .ns-bar-nav { flex-direction: column-reverse; } .ns-next { margin-left: 0; text-align: left; } }
+
+/* ヘッダーのメニューを折り返さない（「ネットワーク診断」追加でスマホ幅に収まらなかった・2026-12-07） */
+.site-nav a { white-space: nowrap; }
+@media (max-width: 600px) { .hdr-inner { padding: 0 12px; } .logo { font-size: 1rem; } .site-nav { gap: 2px; } .site-nav a { padding: 5px 6px; font-size: .75rem; } }
