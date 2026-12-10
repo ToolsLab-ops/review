@@ -1,4 +1,6 @@
 ---
+noindex: true
+sitemap: false
 layout: post
 title: "AI CONNECTの評判・料金・カリキュラムを解説【2026年版】生成AIスキルで転職を目指す"
 description: "AI CONNECTの評判・料金・カリキュラム・無料個別相談の内容を徹底解説。経産省リスキリング補助で実質0円になる仕組み、DMM生成AI CAMPとの違い、在職中でも学べるかを説明します。"

@@ -1,4 +1,6 @@
 ---
+noindex: true
+sitemap: false
 layout: post
 title: "Notta Memoの評判・価格・使い方を徹底解説【2026年版】カード型AIボイスレコーダーの実力"
 description: "Notta Memoの価格・スペック・機能を徹底解説。98.86%精度の文字起こし・話者識別・AI要約・Notta（アプリ版）との違いまで、会議録や取材メモに使えるかを詳しく紹介します。"

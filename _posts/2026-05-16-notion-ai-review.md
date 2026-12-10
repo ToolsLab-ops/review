@@ -1,4 +1,6 @@
 ---
+noindex: true
+sitemap: false
 layout: post
 title: "Notion AIの評判・使い方・料金を徹底解説【2026年版】ChatGPTとの違いも比較"
 description: "Notion AIの評判・使い方・料金を徹底解説。ChatGPTと何が違う？日本語対応は？ビジネス・副業での活用例、Notionテンプレートの活用方法まで網羅的に解説します。"

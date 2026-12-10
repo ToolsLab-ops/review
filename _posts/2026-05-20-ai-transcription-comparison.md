@@ -1,4 +1,6 @@
 ---
+noindex: true
+sitemap: false
 layout: post
 title: "【2026年版】AI文字起こしツール比較5選｜Notta・PLAUD NOTEを中心に徹底検証"
 description: "会議・インタビュー・動画の文字起こしに使えるAIツールを5本比較。Notta・PLAUD NOTE・Whisperなど特徴・料金・精度を一覧でまとめました。"

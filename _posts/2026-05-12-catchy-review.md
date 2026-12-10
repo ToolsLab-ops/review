@@ -1,4 +1,6 @@
 ---
+noindex: true
+sitemap: false
 layout: post
 title: "Catchy(キャッチー)の評判・料金・使い方レビュー【2026年版】AIライティングツール徹底解説"
 description: "AIライティングツール「Catchy」の機能・料金・使い方を詳しく解説。無料プランの制限、有料プランとの違い、実際の活用シーンを紹介します。マーケター・ブロガー・副業者必見。"

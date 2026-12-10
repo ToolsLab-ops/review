@@ -1,4 +1,6 @@
 ---
+noindex: true
+sitemap: false
 layout: post
 title: "イルシル評判・料金・機能を徹底解説【2026年版】AIスライド作成ツール"
 description: "イルシルの評判・料金・機能を徹底解説。テキストを入力するだけでプレゼン資料を自動生成する日本製AIツール。Canva・Gammaとの比較も紹介。"
