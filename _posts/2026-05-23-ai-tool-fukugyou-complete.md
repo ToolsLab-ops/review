@@ -69,7 +69,7 @@ Canvaに搭載されたAI機能で、デザイン経験がなくてもプロ品�
 
 **用途**: 確定申告書作成・帳簿管理
 
-[freee会計](https://px.a8.net/svt/ejp?a8mat=4B3R2V+FLFW3E+3SPO+9FL80Y){:rel="nofollow"}は質問に答えるだけで確定申告書が完成。副業収入が年間20万円を超えたら必須です。
+[freee会計](https://px.a8.net/svt/ejp?a8mat=4B3R2V+FLFW3E+3SPO+9FL80Y){:rel="nofollow"}は質問に答えるだけで確定申告書が完成。副業の所得（収入から経費を引いた額）が年間20万円を超えたら確定申告が必要です。
 
 → 詳しくは「[副業の確定申告 完全ガイド](/2026/05/23/fukugyou-kakuteishinkoku-guide/)」を参照
 
