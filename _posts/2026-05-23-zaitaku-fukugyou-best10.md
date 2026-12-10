@@ -165,7 +165,7 @@ ChatGPTや業務自動化ツールの導入支援・社内研修。AIリテラ�
 2. **AIライティングツール導入** → Catchyで納品スピードを3倍に
 3. **収支管理・確定申告の準備** → マネーフォワードMEで管理、freeeで申告
 
-月20万円を超える副業収入は[確定申告が必要](/2026/05/23/fukugyou-kakuteishinkoku-guide/)です。早めに準備しておきましょう。
+副業の所得（収入から経費を引いた額）が年間20万円を超えると[確定申告が必要](/2026/05/23/fukugyou-kakuteishinkoku-guide/)です。早めに準備しておきましょう。
 
 <div style="margin:2rem 0;padding:1.2rem 1.5rem;background:#eff6ff;border-left:4px solid #3b82f6;border-radius:8px;">
 <p style="margin:0 0 .6rem;font-weight:bold;font-size:1rem;">&#x1F680; 副業を今すぐ始める</p>

@@ -19,7 +19,7 @@ image: /assets/images/kakuteishinkoku-hikaku.jpg
 
 ## 【結論】副業者におすすめの確定申告ツールはこれ
 
-副業収入が年間20万円を超えたら確定申告が必要です。ツール選びで迷っている方のために、先に結論をお伝えします。
+副業の所得（収入から経費を引いた額）が年間20万円を超えたら確定申告が必要です。ツール選びで迷っている方のために、先に結論をお伝えします。
 
 | こんな人に | おすすめ |
 |-----------|---------|
@@ -34,11 +34,11 @@ image: /assets/images/kakuteishinkoku-hikaku.jpg
 
 ## 副業で確定申告が必要になる条件
 
-<figure style="text-align:center;margin:2rem auto;max-width:800px;"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 160" style="max-width:100%;height:auto;border-radius:10px;display:block;"><rect width="800" height="160" fill="#0f172a" rx="10"/><rect x="30" y="40" width="160" height="80" fill="#3b82f6" rx="8"/><text x="110" y="76" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#fff" font-weight="bold">副業収入</text><text x="110" y="96" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#fff">年間20万円超</text><rect x="240" y="40" width="160" height="80" fill="#6366f1" rx="8"/><text x="320" y="76" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#fff" font-weight="bold">給与所得以外の</text><text x="320" y="96" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#fff">所得が20万超</text><rect x="450" y="40" width="160" height="80" fill="#ec4899" rx="8"/><text x="530" y="76" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#fff" font-weight="bold">医療費控除等</text><text x="530" y="96" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#fff">還付申告したい</text><rect x="630" y="50" width="140" height="60" fill="#22c55e" rx="8"/><text x="700" y="76" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#fff" font-weight="bold">→ 確定申告</text><text x="700" y="94" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#fff">3月15日期限</text><line x1="192" y1="80" x2="238" y2="80" stroke="#64748b" stroke-width="2"/><line x1="402" y1="80" x2="448" y2="80" stroke="#64748b" stroke-width="2"/><line x1="612" y1="80" x2="628" y2="80" stroke="#22c55e" stroke-width="2"/></svg><figcaption style="font-size:.82em;color:#64748b;margin-top:.4em;">確定申告が必要になる主なケース</figcaption></figure>
+<figure style="text-align:center;margin:2rem auto;max-width:800px;"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 160" style="max-width:100%;height:auto;border-radius:10px;display:block;"><rect width="800" height="160" fill="#0f172a" rx="10"/><rect x="30" y="40" width="160" height="80" fill="#3b82f6" rx="8"/><text x="110" y="76" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#fff" font-weight="bold">副業の所得</text><text x="110" y="96" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#fff">年間20万円超</text><rect x="240" y="40" width="160" height="80" fill="#6366f1" rx="8"/><text x="320" y="76" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#fff" font-weight="bold">給与所得以外の</text><text x="320" y="96" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#fff">所得が20万超</text><rect x="450" y="40" width="160" height="80" fill="#ec4899" rx="8"/><text x="530" y="76" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#fff" font-weight="bold">医療費控除等</text><text x="530" y="96" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#fff">還付申告したい</text><rect x="630" y="50" width="140" height="60" fill="#22c55e" rx="8"/><text x="700" y="76" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#fff" font-weight="bold">→ 確定申告</text><text x="700" y="94" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#fff">3月15日期限</text><line x1="192" y1="80" x2="238" y2="80" stroke="#64748b" stroke-width="2"/><line x1="402" y1="80" x2="448" y2="80" stroke="#64748b" stroke-width="2"/><line x1="612" y1="80" x2="628" y2="80" stroke="#22c55e" stroke-width="2"/></svg><figcaption style="font-size:.82em;color:#64748b;margin-top:.4em;">確定申告が必要になる主なケース</figcaption></figure>
 
 副業をしている会社員が確定申告を必要とする主なケースは以下の通りです。
 
-- **副業収入（雑所得）が年間20万円を超えた場合**
+- **副業の所得（収入から経費を引いた額）が年間20万円を超えた場合**
 - 複数の会社から給与を受け取っている場合
 - 医療費控除・住宅ローン控除（初年度）などの還付申告をしたい場合
 - フリーランス・個人事業主として青色申告を選択している場合
