@@ -1,4 +1,6 @@
 ---
+noindex: true
+sitemap: false
 layout: post
 title: "ソースネクストおすすめソフト6選【業務効率化・PDF・AI音声入力・セキュリティ2026】"
 description: "ソースネクストの人気ソフト「いきなりPDF」「ZERO」「いきなりAI音声タイピング」を中心に業務効率化ソフト6選を紹介。永続ライセンスでコストを抑えたい方向けの選び方も解説。"

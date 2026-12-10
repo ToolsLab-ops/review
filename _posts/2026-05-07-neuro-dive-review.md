@@ -1,4 +1,6 @@
 ---
+noindex: true
+sitemap: false
 layout: post
 title: "Neuro Dive評判・カリキュラム・料金を徹底解説【2026年版】"
 description: "Neuro Dive（ニューロダイブ）の評判・カリキュラム・料金を徹底解説。AIやデータサイエンスを学び就労・転職を目指す方必見。無料WEB説明会の申込方法も紹介。"

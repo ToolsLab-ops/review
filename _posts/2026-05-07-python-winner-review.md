@@ -1,4 +1,6 @@
 ---
+noindex: true
+sitemap: false
 layout: post
 title: "Python Winner評判・料金・カリキュラムを徹底解説【2026年版】"
 description: "Python Winnerの評判・料金・カリキュラムを徹底解説。AI・機械学習を学べるPythonスクールの特徴と無料カウンセリングの内容を紹介。Neuro Diveとの比較も。"
