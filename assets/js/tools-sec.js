@@ -185,7 +185,8 @@ function tiRender() {
 }
 function tiScript() {
   var byoip = ntEl('tiByoip') && ntEl('tiByoip').checked;
-  var prof = ntEl('tiProf') && ntEl('tiProf').checked;
+  var mode = ntEl('tiMode') ? ntEl('tiMode').value : 'one';
+  var role = tiRoleName(), accts = tiAccts();
   var ips = [], ports = {};
   TI.items.forEach(function (it) { if (ips.indexOf(it.ip) < 0) { ips.push(it.ip); ports[it.ip] = []; } if (it.port && ports[it.ip].indexOf(it.port) < 0) ports[it.ip].push(it.port); });
   var calls = [], needAll = false, skipped = [];
@@ -230,22 +231,58 @@ function tiScript() {
   calls.forEach(function (c) { L.push(c); });
   L.push('  rm -f "$TL_ERR"');
   L.push('}');
-  L.push(prof ? 'for AWS_PROFILE in $(aws configure list-profiles); do export AWS_PROFILE; tl_main; done; unset AWS_PROFILE' : 'tl_main');
+  if (mode === 'org') {
+    L.push('tl_org() {  # Organizationsの各アカウントへ読み取り用ロールで切り替えて tl_main を実行（認証情報はこのシェルの中だけで使う）');
+    L.push('  local role="$1" ids="$2" me part oe id c');
+    L.push('  me=$(aws sts get-caller-identity --query Account --output text 2>/dev/null)');
+    L.push('  if [ -z "$me" ]; then echo "TLX|ERR|-|-|-|AWSの認証情報を確認できません"; return; fi');
+    L.push("  part=$(aws sts get-caller-identity --query Arn --output text | cut -d: -f2); oe=$(mktemp)");
+    L.push('  if [ -z "$ids" ]; then');
+    L.push("    ids=$(aws organizations list-accounts --query 'Accounts[?Status==`ACTIVE`].Id' --output text 2>\"$oe\") || { echo \"TLX|ERR|$me|-|-|アカウント一覧を取得できません（管理アカウントか委任管理者のアカウントで実行してください）: $(grep . \"$oe\" | tail -1 | tr '|' '/')\"; rm -f \"$oe\"; return; }");
+    L.push('  fi');
+    L.push('  echo "TLX|ORG|$me|$(echo $ids | wc -w)"');
+    L.push('  for id in $ids; do');
+    L.push('    if [ "$id" = "$me" ]; then tl_main; continue; fi');
+    L.push("    c=$(aws sts assume-role --role-arn \"arn:$part:iam::$id:role/$role\" --role-session-name toolslab-ip-check --duration-seconds 900 --query 'Credentials.[AccessKeyId,SecretAccessKey,SessionToken]' --output text 2>\"$oe\") || { echo \"TLX|ERR|$id|-|-|ロール $role に切り替えられません: $(grep . \"$oe\" | tail -1 | tr '|' '/')\"; continue; }");
+    L.push('    ( read -r AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN <<< "$c"; export AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN; unset AWS_PROFILE; tl_main )');
+    L.push('  done');
+    L.push('  rm -f "$oe"');
+    L.push('}');
+    L.push("tl_org '" + role + "' '" + accts.join(' ') + "'");
+  } else L.push(mode === 'prof' ? 'for AWS_PROFILE in $(aws configure list-profiles); do export AWS_PROFILE; tl_main; done; unset AWS_PROFILE' : 'tl_main');
   return { text: L.join('\n'), skipped: skipped, needAll: needAll };
+}
+function tiRoleName() { var v = (ntVal('tiRole') || '').trim(); return /^[\w+=,.@\/-]{1,128}$/.test(v) ? v.replace(/^\/+/, '') : 'OrganizationAccountAccessRole'; }
+function tiAccts() { var m = (ntVal('tiAccts') || '').match(/\b\d{12}\b/g) || []; return m.filter(function (v, i, a) { return a.indexOf(v) === i; }); }
+function tiModeBox() {
+  var mode = ntEl('tiMode') ? ntEl('tiMode').value : 'one';
+  var sel = function (v, t) { return '<option value="' + v + '"' + (mode === v ? ' selected' : '') + '>' + t + '</option>'; };
+  var h = '<div class="tool-input-row" style="margin-top:6px"><label>照会するアカウント</label><select id="tiMode" onchange="tiRender()">' +
+    sel('one', '1つのアカウント（そのアカウントのCloudShellで実行）') + sel('prof', 'パソコンのAWS CLIに登録した全プロファイル') + sel('org', 'AWS Organizationsの全アカウント（ロールを切り替えて1回で照会）') + '</select></div>';
+  if (mode === 'org') h += '<div class="tool-input-pair"><div class="tool-input-row"><label>切り替え先のロール名</label><input id="tiRole" type="text" value="' + ntEsc(ntVal('tiRole') || 'OrganizationAccountAccessRole') + '" style="font-family:monospace" onchange="tiRender()"></div>' +
+    '<div class="tool-input-row"><label>対象のアカウントID（任意・空欄なら組織の全アカウント）</label><textarea id="tiAccts" class="sx-ta" style="min-height:42px" placeholder="111122223333 444455556666 …" onchange="tiRender()">' + ntEsc(ntVal('tiAccts')) + '</textarea></div></div>' +
+    '<div class="nt-note" style="margin-top:0">ロール名の例: Organizationsで作成したアカウントは OrganizationAccountAccessRole、Control Tower の環境は AWSControlTowerExecution。読み取り専用の監査用ロールがあれば、そちらを指定してください。' + (ntVal('tiAccts') && !tiAccts().length ? '<b>アカウントID（12桁）を読み取れませんでした。</b>' : tiAccts().length ? 'アカウント ' + tiAccts().length + '件を対象にします。' : '') + '</div>';
+  return h;
+}
+function tiModeHow() {
+  var mode = ntEl('tiMode') ? ntEl('tiMode').value : 'one';
+  if (mode === 'prof') return '次のコマンドを、各アカウントのプロファイルを登録したパソコンの端末で実行します。IAM Identity Center（SSO）なら、先に <code>aws sso login</code> でログインしておきます。';
+  if (mode === 'org') return '次のコマンドを、<b>管理アカウント（または委任管理者のアカウント）の CloudShell</b> で1回実行します。各アカウントへ指定のロールで順に切り替えて照会します。切り替えられなかったアカウントは結果に表示されるので、そのアカウントだけ個別に照会してください。';
+  return '次のコマンドを、<b>調べたいAWSアカウントの CloudShell</b>（マネジメントコンソール右上の &gt;_ アイコン）に貼り付けて実行します。アカウントが複数あれば、それぞれで実行するか、上の「照会するアカウント」を切り替えてください。';
 }
 function tiScriptBox() {
   var s = tiScript();
   var skipNote = s.skipped.length ? '<div class="nt-note">照会しないIP（' + s.skipped.length + '件）: ' + s.skipped.map(function (ip) { var pl = TI.pub[ip].plan; return ntEsc(ip) + '（' + (pl === 'shared' ? '共用のIP範囲' : pl === 'skip-special' ? '特殊用途のIP' : 'AWSの範囲外') + '）'; }).join('、') + '。理由は手順5のまとめに表示します。</div>' : '';
   var opts = '<label class="sx-chk"><input type="checkbox" id="tiByoip" onchange="tiRender()"' + (ntEl('tiByoip') && ntEl('tiByoip').checked ? ' checked' : '') + '><span>AWSの範囲外のIPも全リージョンで照会する（自社のIPアドレスをAWSに持ち込む <b>BYOIP</b> を使っている場合）</span></label>' +
-    '<label class="sx-chk"><input type="checkbox" id="tiProf" onchange="tiRender()"' + (ntEl('tiProf') && ntEl('tiProf').checked ? ' checked' : '') + '><span>パソコンのAWS CLIに登録した<b>すべてのプロファイル（アカウント）</b>を順に照会する</span></label>';
+    tiModeBox();
   if (!s.text) return opts + '<div>照会が必要なIPはありません（すべて、AWSの範囲外・共用の範囲・特殊用途のどれかです）。手順4は空のまま「照会しないでまとめる」を押してください。</div>' + skipNote;
   return opts +
-    '<div>次のコマンドを、<b>調べたいAWSアカウントの CloudShell</b>（マネジメントコンソール右上の &gt;_ アイコン）に貼り付けて実行します。アカウントが複数あれば、それぞれで実行してください。</div>' +
+    '<div>' + tiModeHow() + '</div>' +
     '<textarea id="tiScript" class="sx-ta" style="min-height:180px;margin-top:8px" readonly>' + ntEsc(s.text) + '</textarea>' +
     '<div style="margin-top:6px"><button class="nt-btn sx-mini" onclick="sxCopy(\'tiScript\',this)">コマンドをコピー</button></div>' +
     '<ul class="nt-issues" style="font-size:.78rem">' +
     '<li>' + ntBadge('info', '照会内容') + '<span>ネットワークインターフェース（EC2・ロードバランサー・NATゲートウェイなど）、Elastic IP' + (s.text.indexOf('tl_ga') >= 0 ? '、Global Accelerator' : '') + 'にそのIPがあるか。あれば、付いているセキュリティグループで指定のポートが許可されているか</span></li>' +
-    '<li>' + ntBadge('ok', '安全') + '<span>使うのは describe / list の読み取りコマンドだけで、設定は変えません。必要な権限: ec2:DescribeNetworkInterfaces・DescribeAddresses・DescribeSecurityGroups・DescribeRegions' + (s.text.indexOf('tl_ga') >= 0 ? '・globalaccelerator:ListAccelerators' : '') + '（ReadOnlyAccess で足ります）</span></li>' +
+    '<li>' + ntBadge('ok', '安全') + '<span>使うのは describe / list の読み取りコマンドだけで、設定は変えません。必要な権限: ec2:DescribeNetworkInterfaces・DescribeAddresses・DescribeSecurityGroups・DescribeRegions' + (s.text.indexOf('tl_ga') >= 0 ? '・globalaccelerator:ListAccelerators' : '') + '（ReadOnlyAccess で足ります）' + (ntEl('tiMode') && ntEl('tiMode').value === 'org' ? '。実行するアカウントには organizations:ListAccounts（アカウントIDを指定しない場合）と、各アカウントのロールへの sts:AssumeRole が必要です' : '') + '</span></li>' +
     '<li>' + ntBadge('ok', '非送信') + '<span>このツールはAWSの認証情報を受け取りません。実行結果も、このページの中で読むだけです</span></li>' +
     (s.needAll ? '<li>' + ntBadge('warn', '時間') + '<span>全リージョンを照会するIPがあるため、1件あたり1〜2分かかります</span></li>' : '') +
     '</ul>' + skipNote;
@@ -260,6 +297,7 @@ function tiParseRes(text) {
     var f = line.slice(i).trim().split('|'), t = f[1], acc = f[2];
     R.lines++;
     if (t === 'ACC') { R.accs[acc] = f[3] || '-'; return; }
+    if (t === 'ORG') { R.org = { me: acc, n: +f[3] || 0 }; return; }
     if (t === 'ERR') { var e = { acc: acc, r: f[3], ip: f[4], msg: f.slice(5).join('|') }; if (f[4] && f[4] !== '-') get(f[4]).err.push(e); else R.errs.push(e); return; }
     if (!f[4]) return;
     var o = get(f[4]);
@@ -326,13 +364,15 @@ function tiJudge(it, R) {
   var checked = r ? Object.keys(r.done) : [], errs = r ? r.err : [];
   if (!checked.length && !errs.length) { J.tag = ['info', '未照会']; J.where = p.plan === 'region' ? 'AWS ' + ntEsc(p.cloud.region) + ' の範囲' : 'AWS'; J.next = '手順3のコマンドを実行し、結果を手順4に貼り付けてください。'; return J; }
   J.tag = ['ok', '照会したアカウントには無し'];
-  J.where = '照会したアカウント: ' + ntEsc(checked.join('、') || '—') + (errs.length ? '<br>' + ntBadge('warn', '照会失敗') + ' ' + ntEsc(errs.map(function (e) { return e.acc + '/' + e.r + '：' + e.msg; }).slice(0, 3).join('／')) : '');
+  J.where = '照会したアカウント: ' + ntEsc(tiAccList(checked)) + (errs.length ? '<br>' + ntBadge('warn', '照会失敗') + ' ' + ntEsc(errs.map(function (e) { return e.acc + '/' + e.r + '：' + e.msg; }).slice(0, 3).join('／')) : '');
   J.next = (p.kind === 'private'
     ? '照会したアカウントのVPCでは使っていません。プライベートIPは組織ごとに重複するため、社内ネットワーク・他のクラウドの可能性があります。'
     : '照会したアカウントでは、今このIPを使っていません。他のAWS利用者のIPか、観測後に手放したIP（インスタンスを停止・起動するとパブリックIPは変わります）です。観測時刻に自社で使っていなかったかは、AWS Configの履歴やVPCフローログで確認できます。照会していないアカウントが残っていれば、そこでも実行してください。') +
-    (errs.length ? ' 照会に失敗したアカウント・リージョンがあるため、権限を確認して再実行してください。' : '');
+    (errs.length ? ' 照会に失敗したアカウント・リージョンがあるため、権限を確認して再実行してください。' : '') +
+    (R.errs.some(function (e) { return e.acc && e.acc !== '-'; }) ? ' 照会できなかったアカウントがあります（まとめの上部に表示）。そのアカウントでも個別に照会するまで、自社のものではないとは言い切れません。' : '');
   return J;
 }
+function tiAccList(a) { return a.length > 6 ? a.slice(0, 5).join('、') + ' ほか' + (a.length - 5) + '件' : (a.join('、') || '—'); }
 function tiReadRes(quiet) {
   var box = ntEl('tiSum'); if (!box) return;
   var txt = ntEl('tiRes') ? ntEl('tiRes').value : '';
@@ -349,10 +389,13 @@ function tiReadRes(quiet) {
     plain.push('■ ' + tiLabel(x.it) + '：' + x.J.tag[1] + '\n  根拠: ' + x.J.where.replace(/<br>/g, '／').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'") + (x.J.portSt ? '\n  ポート: ' + x.J.portSt.replace(/<[^>]+>/g, '').trim() : '') + '\n  対応: ' + x.J.next);
   });
   var cnt = {}; list.forEach(function (x) { cnt[x.J.tag[0]] = (cnt[x.J.tag[0]] || 0) + 1; });
-  var head = '脅威情報IPの自社AWS照合 結果（' + new Date().toLocaleString('ja-JP') + '）\n照会したAWSアカウント: ' + (accN ? Object.keys(R.accs).join('、') : 'なし') + '\n';
+  var failed = R.errs.filter(function (e) { return e.acc && e.acc !== '-'; });
+  var cover = R.org && R.org.n ? '（Organizationsの対象 ' + R.org.n + '件のうち ' + accN + '件を照会' + (failed.length ? '・' + failed.length + '件は照会できず' : '') + '）' : '';
+  var head = '脅威情報IPの自社AWS照合 結果（' + new Date().toLocaleString('ja-JP') + '）\n照会したAWSアカウント: ' + (accN ? accN + '件 ' + Object.keys(R.accs).join('、') : 'なし') + cover + '\n' + (R.errs.length ? '照会できなかったアカウント: ' + R.errs.map(function (e) { return (e.acc || '-') + '（' + e.msg + '）'; }).join('、') + '\n' : '');
   box.innerHTML = '<div class="sx-step"><b>5</b>まとめ</div>' +
     ntCard('調査結果', (cnt.ng ? ntBadge('ng', '要対応 ' + cnt.ng + '件') : '') + (cnt.warn ? ntBadge('warn', '自社AWS ' + cnt.warn + '件') : ''),
-      '<div class="nt-note" style="margin-top:0">照会したAWSアカウント: ' + (accN ? ntEsc(Object.keys(R.accs).join('、')) : 'なし（公開情報のみで判定）') + (R.errs.length ? '／' + ntBadge('warn', '認証エラー') + ' ' + ntEsc(R.errs.map(function (e) { return e.msg; }).join('／')) : '') + '</div>' +
+      '<div class="nt-note" style="margin-top:0">照会したAWSアカウント: ' + (accN ? accN + '件（' + ntEsc(tiAccList(Object.keys(R.accs))) + '）' + ntEsc(cover) : 'なし（公開情報のみで判定）') + '</div>' +
+      (R.errs.length ? '<div class="nt-note" style="margin-top:4px">' + ntBadge('warn', '照会できず ' + R.errs.length + '件') + ' ' + ntEsc(R.errs.slice(0, 5).map(function (e) { return (e.acc && e.acc !== '-' ? e.acc + '：' : '') + e.msg; }).join('／')) + (R.errs.length > 5 ? ' ほか（全件はテキストのまとめに記載）' : '') + '。このアカウントは個別に照会するまで「無し」とは言えません。</div>' : '') +
       '<div class="nt-tblwrap"><table class="nt-tbl"><tr><th>対象</th><th>判定</th><th>根拠・ポート・次の対応</th></tr>' + rows.join('') + '</table></div>' +
       '<textarea id="tiPlain" class="sx-ta" style="min-height:120px;margin-top:10px" readonly>' + ntEsc(head + plain.join('\n')) + '</textarea>' +
       '<div style="margin-top:6px"><button class="nt-btn sx-mini" onclick="sxCopy(\'tiPlain\',this)">まとめをテキストでコピー</button></div>' +
