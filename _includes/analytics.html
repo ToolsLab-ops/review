@@ -1,0 +1,4 @@
+{%- comment -%} Cloudflare Web Analytics（Cookieなし・2026-12-15 hiro承認）。本番のURLのときだけ出す（Stagingは sync.sh が url を書き換えるので出ない） {%- endcomment -%}
+{%- if site.url contains 'toolslab.sambleparker.com' -%}
+<!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "2be783a63b9c43b88e1644db308a5a9c"}'></script><!-- End Cloudflare Web Analytics -->
+{%- endif -%}

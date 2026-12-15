@@ -5,9 +5,9 @@
       <span>ToolsLab<span class="logo-dot">.</span></span>
     </a>
     <nav class="site-nav">
-      <a href="{{ '/' | relative_url }}">レビュー</a>
-      <a href="{{ '/tools/' | relative_url }}" class="active">ツール</a>
-      <a href="{{ '/tools/network/' | relative_url }}">ネットワーク診断</a>
+      <a href="{{ '/guides/' | relative_url }}"{% if include.active == "guides" %} class="active"{% endif %}>AI実践ガイド</a>
+      <a href="{{ '/tools/' | relative_url }}"{% if include.active == "tools" %} class="active"{% endif %}>無料ツール</a>
+      <a href="{{ '/tools/network/' | relative_url }}" class="nav-net{% if include.active == "network" %} active{% endif %}">ネットワーク診断</a>
     </nav>
   </div>
 </header>

@@ -58,7 +58,7 @@ layout: null
   <script>if(/[?&]embed=1(&|$)/.test(location.search))document.documentElement.classList.add('tp-embed');</script>
 </head>
 <body data-tool="{{ page.tool_id }}">
-{% include tp-header.html %}
+{% include tp-header.html active="tools" %}
 
 <div class="tp-wrap">
   <nav class="tp-breadcrumb" aria-label="パンくずリスト">
@@ -89,6 +89,14 @@ layout: null
       </details>
       {% endfor %}
     </div>
+    {% endif %}
+
+    {% if page.guides %}
+    <h2>このツールを使うガイド</h2>
+    <ul class="tp-links">
+      {% for gid in page.guides %}{% assign g = site.guides | where: "guide_id", gid | first %}{% if g %}<li><a href="{{ g.url | relative_url }}">{{ g.h1 }}</a>（{{ g.short }}）</li>{% endif %}
+      {% endfor %}
+    </ul>
     {% endif %}
 
     {% if page.posts %}
@@ -138,8 +146,10 @@ layout: null
 <script src="{{ '/assets/js/tools.js' | relative_url }}?v={{ site.time | date: '%Y%m%d%H%M' }}"></script>
 <script src="{{ '/assets/js/tools-net.js' | relative_url }}?v={{ site.time | date: '%Y%m%d%H%M' }}"></script>
 <script src="{{ '/assets/js/tools-sec.js' | relative_url }}?v={{ site.time | date: '%Y%m%d%H%M' }}"></script>
+<script src="{{ '/assets/js/tools-media.js' | relative_url }}?v={{ site.time | date: '%Y%m%d%H%M' }}"></script>
 <script src="{{ '/assets/js/tool-page.js' | relative_url }}?v={{ site.time | date: '%Y%m%d%H%M' }}"></script>
 {% if page.cat == "network" %}<script>window.NET_STEPS = { domain: {{ site.data.net_steps.domain | jsonify }}, ip: {{ site.data.net_steps.ip | jsonify }} };</script>
 <script src="{{ '/assets/js/net-seq.js' | relative_url }}?v={{ site.time | date: '%Y%m%d%H%M' }}"></script>{% endif %}
+{% include analytics.html %}
 </body>
 </html>
