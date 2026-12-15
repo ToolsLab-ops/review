@@ -228,6 +228,7 @@ function tiScript() {
   L.push('  TL_ERR=$(mktemp)');
   if (needAll) L.push("  TL_ALL=$(aws ec2 describe-regions --query 'Regions[].RegionName' --output text)");
   calls.forEach(function (c) { L.push(c); });
+  L.push('  rm -f "$TL_ERR"');
   L.push('}');
   L.push(prof ? 'for AWS_PROFILE in $(aws configure list-profiles); do export AWS_PROFILE; tl_main; done; unset AWS_PROFILE' : 'tl_main');
   return { text: L.join('\n'), skipped: skipped, needAll: needAll };
