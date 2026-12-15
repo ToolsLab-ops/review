@@ -1,4 +1,6 @@
 ---
+noindex: true
+sitemap: false
 layout: post
 title: "GMKtecミニPCレビュー【AI対応・コスパ重視のミニデスクトップPC選び2026】"
 description: "GMKtecのミニPCをAI作業・在宅ワーク用途で解説。NucBoxシリーズの特徴、推奨スペック、MINISFORUM・Beelinkとの違いを比較します。"

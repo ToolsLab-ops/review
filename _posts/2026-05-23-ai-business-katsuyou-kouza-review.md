@@ -1,4 +1,6 @@
 ---
+noindex: true
+sitemap: false
 layout: post
 title: "AIビジネス活用講座レビュー【2026年版】ChatGPTを仕事に活かすオンライン講座を徹底比較"
 description: "AIビジネス活用講座の選び方とおすすめ講座を比較解説。ChatGPTを業務効率化・副業収入に活かすための学習サービスを、特徴・料金・難易度別にまとめました。"

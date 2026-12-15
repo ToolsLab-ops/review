@@ -1,4 +1,6 @@
 ---
+noindex: true
+sitemap: false
 layout: post
 title: "【2026年版】生成AI学習サービス比較3選｜DMM・Neuro Dive・AI CONNECTを徹底比較"
 description: "生成AIスキルを体系的に学べるオンラインサービスを3本比較。DMM生成AI CAMP・Neuro Dive・AI CONNECTの特徴・料金・対象者を一覧でまとめました。"

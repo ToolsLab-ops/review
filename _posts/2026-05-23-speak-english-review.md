@@ -1,4 +1,6 @@
 ---
+noindex: true
+sitemap: false
 layout: post
 title: "Speak（スピーク）レビュー【2026年版】AIで英語が本当に話せるようになる？効果と評判"
 description: "AI英語学習アプリ「Speak（スピーク）」を徹底レビュー。料金・機能・話す効果・他アプリとの比較まで、英会話スキルを伸ばしたい人向けに詳しく解説します。"

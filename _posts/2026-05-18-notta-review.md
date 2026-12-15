@@ -1,4 +1,6 @@
 ---
+noindex: true
+sitemap: false
 layout: post
 title: "Nottaの評判・料金・使い方を徹底解説【2026年版】AI文字起こしツールの精度と活用法"
 description: "Nottaの評判・料金プラン・使い方を徹底解説。AI文字起こしの精度・対応言語・無料版と有料版の違い・Plaudとの比較まで、会議録・取材・講義メモに使えるかを詳しく紹介します。"

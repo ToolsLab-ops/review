@@ -1,4 +1,6 @@
 ---
+noindex: true
+sitemap: false
 layout: post
 title: "Plaud（プラウド）評判・使い方・料金を徹底解説【2026年版】"
 description: "Plaud NoteのAIボイスレコーダーの評判・使い方・料金を徹底解説。ChatGPT連携で会議を自動で文字起こし・要約・翻訳。Nottaとの比較も紹介。"

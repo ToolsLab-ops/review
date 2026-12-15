@@ -1,4 +1,6 @@
 ---
+noindex: true
+sitemap: false
 layout: post
 title: "【2026年版】AIプレゼン作成ツール比較3選｜イルシル・MiriCanvas・Gammaを徹底検証"
 description: "テキストからスライドを自動生成するAIプレゼンツールを3本比較。イルシル・MiriCanvas・Gammaの特徴・料金・日本語対応を一覧でまとめました。"

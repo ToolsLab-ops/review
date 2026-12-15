@@ -1,4 +1,6 @@
 ---
+noindex: true
+sitemap: false
 layout: post
 title: "ミライフ評判・特徴・転職支援内容を徹底解説【2026年版】SaaS・AI業界転職エージェント"
 description: "ミライフの評判・特徴・転職支援内容を解説。SaaS・AI業界専門の転職エージェントの強みと無料面談の申込方法を紹介。リクルート・dodaとの比較も。"

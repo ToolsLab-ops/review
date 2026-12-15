@@ -1,4 +1,6 @@
 ---
+noindex: true
+sitemap: false
 layout: post
 title: "MINISFORUMミニPCレビュー【AI作業・在宅ワーク向けミニデスクトップPC選び方2026】"
 description: "MINISFORUMのミニPCをAI作業・在宅ワーク用途で活用する方法を解説。UMシリーズ・HXシリーズの特徴、推奨スペック、GMKtec・Beelinkとの違いを比較します。"

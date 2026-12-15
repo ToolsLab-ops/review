@@ -1,4 +1,6 @@
 ---
+noindex: true
+sitemap: false
 layout: post
 title: "Famm生成AIスクールの評判・料金・カリキュラムを解説【2026年版】働く女性向けAI学習"
 description: "Famm生成AIスクールの評判・料金・カリキュラム・無料説明会の内容を徹底解説。子育て中・育休中・復職準備中の方がAIスキルを習得するメリットや、DMM生成AI CAMPとの違いもわかります。"

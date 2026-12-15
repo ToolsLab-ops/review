@@ -1,4 +1,6 @@
 ---
+noindex: true
+sitemap: false
 layout: post
 title: "atama+（アタマプラス）の評判・料金・特徴を解説【2026年版】AIで個別最適化された塾学習システム"
 description: "atama+（アタマプラス）の評判・料金・特徴・効果を徹底解説。AIが苦手の原因を遡って特定し個別最適化された学習カリキュラムを提供する仕組みや、StudySearchとの違いや向いている人をわかりやすく説明します。"

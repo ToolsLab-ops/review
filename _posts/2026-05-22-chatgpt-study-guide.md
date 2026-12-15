@@ -1,4 +1,6 @@
 ---
+noindex: true
+sitemap: false
 layout: post
 title: "ChatGPTで勉強・学習を加速する使い方まとめ【2026年版】英語・資格・スキルアップ"
 description: "ChatGPTを使って英語学習・資格試験・プログラミング独学を効率化する方法を解説。AI活用で学習スピードを3倍にする実践テクニックと、おすすめAI学習サービスも紹介。"
