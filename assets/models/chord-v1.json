@@ -1,0 +1,138 @@
+{
+ "ctx": 43,
+ "sr": 22050,
+ "nfft": 8192,
+ "hop": 1024,
+ "bpo": 24,
+ "fmin": 65.406,
+ "nbin": 132,
+ "params": {
+  "c1w": {
+   "offset": 0,
+   "length": 144,
+   "shape": [
+    16,
+    1,
+    3,
+    3
+   ]
+  },
+  "c1b": {
+   "offset": 144,
+   "length": 16,
+   "shape": [
+    16
+   ]
+  },
+  "c2w": {
+   "offset": 160,
+   "length": 2304,
+   "shape": [
+    16,
+    16,
+    3,
+    3
+   ]
+  },
+  "c2b": {
+   "offset": 2464,
+   "length": 16,
+   "shape": [
+    16
+   ]
+  },
+  "c3w": {
+   "offset": 2480,
+   "length": 4608,
+   "shape": [
+    32,
+    16,
+    3,
+    3
+   ]
+  },
+  "c3b": {
+   "offset": 7088,
+   "length": 32,
+   "shape": [
+    32
+   ]
+  },
+  "c4w": {
+   "offset": 7120,
+   "length": 9216,
+   "shape": [
+    32,
+    32,
+    3,
+    3
+   ]
+  },
+  "c4b": {
+   "offset": 16336,
+   "length": 32,
+   "shape": [
+    32
+   ]
+  },
+  "cfw": {
+   "offset": 16368,
+   "length": 88064,
+   "shape": [
+    64,
+    32,
+    43,
+    1
+   ]
+  },
+  "cfb": {
+   "offset": 104432,
+   "length": 64,
+   "shape": [
+    64
+   ]
+  },
+  "fcw": {
+   "offset": 104496,
+   "length": 52800,
+   "shape": [
+    25,
+    2112
+   ]
+  },
+  "fcb": {
+   "offset": 157296,
+   "length": 25,
+   "shape": [
+    25
+   ]
+  }
+ },
+ "labels": [
+  "C:maj",
+  "C#:maj",
+  "D:maj",
+  "D#:maj",
+  "E:maj",
+  "F:maj",
+  "F#:maj",
+  "G:maj",
+  "G#:maj",
+  "A:maj",
+  "A#:maj",
+  "B:maj",
+  "C:min",
+  "C#:min",
+  "D:min",
+  "D#:min",
+  "E:min",
+  "F:min",
+  "F#:min",
+  "G:min",
+  "G#:min",
+  "A:min",
+  "A#:min",
+  "B:min",
+  "N"
+ ]
+}
