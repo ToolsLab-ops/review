@@ -29,7 +29,7 @@
 
 
 
-      --muted:   #64748B;
+      --muted:   #556274;
 
 
 
@@ -890,7 +890,7 @@
 
 
 
-    .footer-copy { max-width: 1160px; margin: 0 auto; padding: 0 24px; font-size: .72rem; opacity: .45; text-align: center; }
+    .footer-copy { max-width: 1160px; margin: 0 auto; padding: 0 24px; font-size: .72rem; opacity: .85; text-align: center; }
 
 
 
@@ -907,3 +907,6 @@
 .list-tool-card { position: relative; }
 .card-page-link { margin-left: auto; flex-shrink: 0; width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; border-radius: 6px; color: var(--muted); text-decoration: none; font-size: .8rem; }
 .card-page-link:hover { background: var(--blue-lt); color: var(--blue); }
+
+/* アクセシビリティ（2026-12-19）: 薄い青の地の上の青文字を濃い青にして、明暗差4.5以上にする */
+.site-nav a.active, .hero-eyebrow, .btn-outline:hover, .filter-btn:hover, .sidebar-open-all, .rate-btn.on, .card-page-link:hover, .hm-k { color: var(--blue-d); }

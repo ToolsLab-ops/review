@@ -4,7 +4,7 @@
   --bg2:      #F1F5F9;
   --border:   #E2E8F0;
   --text:     #1E293B;
-  --muted:    #64748B;
+  --muted:    #556274;
   --blue:     #2563EB;
   --blue-d:   #1D4ED8;
   --blue-lt:  #DBEAFE;
@@ -213,7 +213,7 @@ a { color: inherit; }
   font-size: .82rem; margin-left: 20px; transition: color .15s;
 }
 .footer-links a:hover { color: #fff; }
-.footer-copy { font-size: .72rem; text-align: center; opacity: .45; }
+.footer-copy { font-size: .72rem; text-align: center; opacity: .85; }
 
 @media (max-width: 640px) {
   .footer-inner { flex-direction: column; text-align: center; }
