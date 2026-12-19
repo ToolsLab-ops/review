@@ -225,3 +225,7 @@ a { color: inherit; }
 .post-content a[style*="background:#3b82f6"] { background: #2563eb !important; }
 .post-content a[style*="background:#f59e0b"] { background: #b45309 !important; }
 .post-content a[style*="background:#22c55e"], .post-content a[style*="background:#16a34a"] { background: #15803d !important; }
+.post-content a[style*="background:#8b5cf6"] { background: #7c3aed !important; }
+.post-content a[style*="background:#ea580c"] { background: #c2410c !important; }
+.post-content a[style*="background:#059669"] { background: #047857 !important; }
+.post-content [style*="color: #888"], .post-content [style*="color:#888"], .post-content [style*="color:#94a3b8"], .post-content [style*="color: #94a3b8"] { color: var(--muted) !important; }
