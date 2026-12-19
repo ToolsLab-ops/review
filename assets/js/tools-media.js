@@ -193,3 +193,255 @@ Object.assign(RENDERERS, {
   }
 });
 Object.assign(NET_INIT, { 'image-resize': imInit });
+
+/* ════ 2. 音源からコード推定（chord-estimate）2026-12-16 追加 ════
+   音声ファイルをブラウザの中で解析し、メジャー／マイナー（24種）と「コードなし」を時間順に推定する。
+   特徴量（STFT＋四分音フィルタ）→ 小さなCNN → HMM で平滑化。計算は Web Worker で並列に行う。
+   モデル: /assets/models/chord-v1.{json,bin}（GuitarSet〔CC BY 4.0〕と自作の合成音源で学習）。
+   音声はサーバーへ送らない。 */
+TOOLS.push(
+  { id:'chord-estimate', cat:'fun', icon:'🎸', name:'コード推定（耳コピ補助）', desc:'音源からコード進行を自動で推定' }
+);
+
+(function () {
+  var s = document.createElement('style');
+  s.textContent = [
+    '.ce-prog{height:8px;border-radius:99px;background:var(--bg2);overflow:hidden;margin:10px 0 4px}',
+    '.ce-prog i{display:block;height:100%;width:0;background:var(--blue);transition:width .2s}',
+    '.ce-now{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:10px 0}',
+    '.ce-now b{font-size:2.2rem;line-height:1.1;min-width:3.5em}',
+    '.ce-now span{font-size:.8rem;color:var(--muted)}',
+    '.ce-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0;font-size:.8rem}',
+    '.ce-bar button:not(.nt-btn){min-width:40px;min-height:40px;border:1.5px solid var(--border);border-radius:8px;background:var(--white);font-family:inherit;font-size:.85rem;cursor:pointer}',
+    '.ce-bar select{min-height:40px}',
+    '.ce-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px;margin-top:8px}',
+    '.ce-chip{border:1.5px solid var(--border);border-radius:8px;padding:6px 4px;text-align:center;background:var(--white);cursor:pointer;font-family:inherit;min-height:44px}',
+    '.ce-chip b{display:block;font-size:1rem}',
+    '.ce-chip small{display:block;font-size:.68rem;color:var(--muted)}',
+    '.ce-chip.on{border-color:var(--blue);background:var(--blue-lt)}',
+    '.ce-chip.nc b{color:var(--muted)}',
+    '.ce-audio{width:100%;margin:6px 0}',
+    '.ce-sum{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.82rem;margin:6px 0}'
+  ].join('');
+  document.head.appendChild(s);
+})();
+
+var CE = { model: null, file: null, segs: [], shift: 0, flat: false, url: null, workers: [], key: null, busy: false };
+var CE_SHARP = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+var CE_FLAT = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
+var CE_V = (function () { var s = document.querySelector('script[src*="tools-media.js"]'); var m = s && s.src.match(/\?v=[^&]+/); return m ? m[0] : ''; })();
+
+function ceEl(id) { return document.getElementById(id); }
+function ceTime(t) { var m = Math.floor(t / 60), s = Math.floor(t % 60); return m + ':' + (s < 10 ? '0' : '') + s; }
+function ceName(lab) {
+  if (lab === 'N') return '—';
+  var p = lab.split(':'), r = CE_SHARP.indexOf(p[0].replace('#', '♯'));
+  r = (r + CE.shift + 120) % 12;
+  return (CE.flat ? CE_FLAT : CE_SHARP)[r] + (p[1] === 'min' ? 'm' : '');
+}
+function ceRoot(lab) { return CE_SHARP.indexOf(lab.split(':')[0].replace('#', '♯')); }
+
+/* キーの目安: 各メジャーキーについて、I・IV・V（メジャー）と ii・iii・vi（マイナー）の長さに重みを付けて合計 */
+function ceKey(segs) {
+  var best = -1, bs = -1;
+  for (var k = 0; k < 12; k++) {
+    var sc = 0;
+    segs.forEach(function (s) {
+      if (s.label === 'N') return;
+      var rel = (ceRoot(s.label) - k + 12) % 12, min = /:min$/.test(s.label), d = s.end - s.start;
+      var w = min ? { 9: 0.7, 2: 0.6, 4: 0.5 }[rel] : { 0: 1, 5: 0.8, 7: 0.8 }[rel];
+      sc += (w || -0.3) * d;
+    });
+    if (sc > bs) { bs = sc; best = k; }
+  }
+  if (best < 0) return null;
+  var durI = 0, durVi = 0, ch = segs.filter(function (s) { return s.label !== 'N'; });
+  ch.forEach(function (s) {
+    var rel = (ceRoot(s.label) - best + 12) % 12, min = /:min$/.test(s.label);
+    if (!min && rel === 0) durI += s.end - s.start;
+    if (min && rel === 9) durVi += s.end - s.start;
+  });
+  var last = ch.length ? ch[ch.length - 1] : null;
+  if (last && /:min$/.test(last.label) && (ceRoot(last.label) - best + 12) % 12 === 9) durVi *= 1.3;
+  var minor = durVi > durI;
+  return { root: minor ? (best + 9) % 12 : best, minor: minor, major: best };
+}
+
+function ceSetFlat() {
+  if (!CE.key) { CE.flat = false; return; }
+  var m = (CE.key.major + CE.shift + 120) % 12;
+  CE.flat = [5, 10, 3, 8, 1, 6].indexOf(m) >= 0;     // F・B♭・E♭・A♭・D♭・G♭ のキーは♭で書く
+}
+
+async function ceLoadModel() {
+  if (CE.model) return CE.model;
+  var base = '/assets/models/chord-v1';
+  var r = await Promise.all([fetch(base + '.json' + CE_V), fetch(base + '.bin' + CE_V)]);
+  if (!r[0].ok || !r[1].ok) throw new Error('model');
+  CE.model = { cfg: await r[0].json(), bin: await r[1].arrayBuffer() };
+  return CE.model;
+}
+
+async function ceDecode(file) {
+  var AC = window.AudioContext || window.webkitAudioContext;
+  var ac = new AC(), buf, ab = await file.arrayBuffer();
+  try {   // 古いSafariはコールバック形式のみ
+    buf = await new Promise(function (res, rej) { var p = ac.decodeAudioData(ab, res, rej); if (p && p.then) p.then(res, rej); });
+  } finally { if (ac.close) ac.close(); }
+  if (buf.duration > 15 * 60) throw new Error('long');
+  var sr = 22050, n = Math.ceil(buf.duration * sr);
+  var OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext, oc = new OAC(1, n, sr);
+  var src = oc.createBufferSource(); src.buffer = buf; src.connect(oc.destination); src.start();
+  var out = await oc.startRendering();
+  return { y: out.getChannelData(0), duration: buf.duration };
+}
+
+function ceWorkers(n) {
+  while (CE.workers.length < n) CE.workers.push(new Worker('/assets/js/chord/chord-worker.js' + CE_V));
+  return CE.workers.slice(0, n);
+}
+
+async function ceRun() {
+  if (CE.busy || !CE.file) return;
+  CE.busy = true;
+  var btn = ceEl('ceGo'), out = ceEl('ceOut'), msg = ceEl('ceMsg'), bar = ceEl('ceBar');
+  btn.disabled = true; out.innerHTML = ''; ceEl('ceProg').hidden = false;
+  var setP = function (r, t) { bar.style.width = Math.round(r * 100) + '%'; if (t) msg.textContent = t; };
+  try {
+    setP(0.02, '音声を読み込んでいます…');
+    var dec = await ceDecode(CE.file);
+    setP(0.06, '解析の準備をしています…');
+    var model = await ceLoadModel();
+    var cfg = model.cfg, nw = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1));
+    var plan = ChordEngine.chunkPlan(dec.y.length, cfg, nw), K = cfg.labels.length;
+    var ws = ceWorkers(Math.min(nw, plan.chunks.length)), prog = plan.chunks.map(function () { return 0; });
+    var t0 = Date.now();
+    var parts = await Promise.all(plan.chunks.map(function (c, i) {
+      return new Promise(function (res, rej) {
+        var w = ws[i % ws.length];
+        var h = function (e) {
+          var m = e.data; if (m.id !== i) return;
+          if (m.type === 'progress') {
+            prog[i] = m.r; var tot = prog.reduce(function (a, b) { return a + b; }, 0) / prog.length;
+            var el = (Date.now() - t0) / 1000, rest = tot > 0.05 ? Math.round(el / tot - el) : null;
+            setP(0.08 + 0.9 * tot, 'コードを推定しています… ' + Math.round(tot * 100) + '%' + (rest != null ? '（残り約' + Math.max(1, rest) + '秒）' : ''));
+          } else if (m.type === 'done') { w.removeEventListener('message', h); res(m.lp); }
+        };
+        w.addEventListener('message', h);
+        w.onerror = function (err) { rej(err); };
+        w.postMessage({ type: 'model', cfg: cfg, bin: model.bin.slice(0) }, []);
+        var ys = dec.y.slice(c.s0, c.s1);
+        w.postMessage({ type: 'chunk', id: i, y: ys, c: c }, [ys.buffer]);
+      });
+    }));
+    var lp = new Float32Array(plan.T * K), o = 0;
+    parts.forEach(function (p) { lp.set(p, o); o += p.length; });
+    var path = ChordEngine.viterbi(lp, plan.T, K, 0.98);
+    CE.segs = ChordEngine.segments(path, cfg, 0.3);
+    CE.key = ceKey(CE.segs); CE.shift = 0; ceSetFlat();
+    setP(1, '');
+    ceEl('ceProg').hidden = true;
+    ceShow(dec.duration);
+  } catch (e) {
+    ceEl('ceProg').hidden = true;
+    out.innerHTML = '<div class="nt-card">' + (e && e.message === 'long' ? '15分を超える音声は扱えません。曲を短く切ってからお試しください。'
+      : e && e.message === 'model' ? '解析用のデータを読み込めませんでした。通信状態を確かめて、もう一度お試しください。'
+      : 'この音声ファイルを読み込めませんでした。MP3・M4A（AAC）・WAV などの形式でお試しください。') + '</div>';
+  }
+  btn.disabled = false; CE.busy = false;
+}
+
+function ceShow(duration) {
+  var out = ceEl('ceOut');
+  if (CE.url) URL.revokeObjectURL(CE.url);
+  CE.url = URL.createObjectURL(CE.file);
+  var used = {}, nChord = 0;
+  CE.segs.forEach(function (s) { if (s.label !== 'N') { used[s.label] = 1; nChord++; } });
+  out.innerHTML =
+    '<audio id="ceAudio" class="ce-audio" controls preload="metadata" src="' + CE.url + '"></audio>' +
+    '<div class="ce-now"><b id="ceNow">—</b><span id="ceNext"></span></div>' +
+    '<div class="ce-sum"><span>キーの目安: <b id="ceKey"></b></span><span>使われているコード: <b>' + Object.keys(used).length + '種類</b></span><span>長さ: ' + ceTime(duration) + '</span></div>' +
+    '<div class="ce-bar"><span>表示を移調</span><button type="button" onclick="ceShift(-1)" aria-label="半音下げる">−</button><b id="ceShiftV" style="min-width:3em;text-align:center">0</b>' +
+    '<button type="button" onclick="ceShift(1)" aria-label="半音上げる">＋</button>' +
+    '<button type="button" onclick="ceShift(0)" style="padding:0 10px">元に戻す</button>' +
+    '<button type="button" class="nt-btn" style="min-height:40px" onclick="ceCopy()">テキストでコピー</button><span id="ceCopied" class="nt-note" hidden>コピーしました</span></div>' +
+    '<div id="ceGrid" class="ce-grid"></div>' +
+    '<p class="nt-note">コードを押すと、その位置から再生します。表示は「メジャー」「マイナー」の24種類と「—（コードなし）」だけで、7th・sus・分数コードなどは近いメジャー／マイナーとして表示します。</p>';
+  ceRender();
+  var a = ceEl('ceAudio'), raf = 0;
+  var tick = function () { ceMark(a.currentTime); if (!a.paused) raf = requestAnimationFrame(tick); };
+  a.addEventListener('play', function () { cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); });
+  a.addEventListener('seeked', function () { ceMark(a.currentTime); });
+  out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function ceRender() {
+  var g = ceEl('ceGrid'); if (!g) return;
+  g.innerHTML = CE.segs.map(function (s, i) {
+    return '<button type="button" class="ce-chip' + (s.label === 'N' ? ' nc' : '') + '" data-i="' + i + '" onclick="ceSeek(' + i + ')"><b>' + ntEsc(ceName(s.label)) + '</b><small>' + ceTime(s.start) + '</small></button>';
+  }).join('');
+  ceEl('ceShiftV').textContent = (CE.shift > 0 ? '+' : '') + CE.shift;
+  var k = CE.key;
+  ceEl('ceKey').textContent = k ? ceName(CE_SHARP[k.root].replace('♯', '#') + (k.minor ? ':min' : ':maj')) + (k.minor ? '（マイナー）' : '（メジャー）') : '—';
+  CE.cur = -1;
+  var a = ceEl('ceAudio'); if (a) ceMark(a.currentTime);
+}
+
+function ceMark(t) {
+  var i = 0, s = CE.segs;
+  while (i < s.length - 1 && s[i].end <= t) i++;
+  if (i === CE.cur) return;
+  CE.cur = i;
+  var g = ceEl('ceGrid'), prev = g.querySelector('.ce-chip.on'); if (prev) prev.classList.remove('on');
+  var el = g.querySelector('[data-i="' + i + '"]'); if (el) el.classList.add('on');
+  ceEl('ceNow').textContent = s[i] ? ceName(s[i].label) : '—';
+  var nx = s[i + 1]; ceEl('ceNext').textContent = nx ? '次: ' + ceName(nx.label) + '（' + ceTime(nx.start) + '）' : '';
+}
+
+function ceSeek(i) {
+  var a = ceEl('ceAudio'); if (!a) return;
+  a.currentTime = CE.segs[i].start + 0.01; ceMark(a.currentTime);
+  var p = a.play(); if (p && p.catch) p.catch(function () { });
+}
+
+function ceShift(d) {
+  CE.shift = d === 0 ? 0 : Math.max(-11, Math.min(11, CE.shift + d));
+  ceSetFlat(); ceRender();
+}
+
+function ceCopy() {
+  var lines = CE.segs.map(function (s) { return ceTime(s.start) + '  ' + ceName(s.label); });
+  var txt = (CE.file ? CE.file.name + '\n' : '') + (CE.shift ? '（' + (CE.shift > 0 ? '+' : '') + CE.shift + '半音移調して表示）\n' : '') + lines.join('\n');
+  var done = function () { var c = ceEl('ceCopied'); c.hidden = false; setTimeout(function () { c.hidden = true; }, 1800); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, function () { });
+}
+
+function cePick(files) {
+  var f = files && files[0]; if (!f) return;
+  CE.file = f;
+  ceEl('ceFileName').textContent = f.name + '（' + (f.size / 1048576).toFixed(1) + 'MB）';
+  ceEl('ceGo').disabled = false;
+  ceEl('ceOut').innerHTML = '';
+}
+
+function ceInit() {
+  var d = ceEl('ceDrop'); if (!d) return;
+  ['dragenter', 'dragover'].forEach(function (ev) { d.addEventListener(ev, function (e) { e.preventDefault(); d.classList.add('on'); }); });
+  ['dragleave', 'drop'].forEach(function (ev) { d.addEventListener(ev, function (e) { e.preventDefault(); d.classList.remove('on'); }); });
+  d.addEventListener('drop', function (e) { if (e.dataTransfer && e.dataTransfer.files) cePick(e.dataTransfer.files); });
+  if (!window.ChordEngine) {
+    var s = document.createElement('script'); s.src = '/assets/js/chord/chord-engine.js' + CE_V; document.head.appendChild(s);
+  }
+}
+
+Object.assign(RENDERERS, {
+  'chord-estimate': function () {
+    return '<div id="ceDrop" class="im-drop">音声ファイル（MP3・M4A・WAV など）をここにドロップ<br><span style="font-size:.74rem">音声はサーバーへ送らず、このブラウザの中で解析します（15分まで）</span><br>' +
+      '<label class="nt-btn">音声ファイルを選ぶ<input type="file" id="ceFile" accept="audio/*,.mp3,.m4a,.aac,.wav,.flac,.ogg" style="display:none" onchange="cePick(this.files)"></label></div>' +
+      '<p id="ceFileName" class="im-sum"></p>' +
+      '<div class="nt-row"><button class="nt-btn" id="ceGo" onclick="ceRun()" disabled>コードを推定する</button></div>' +
+      '<div id="ceProg" hidden><div class="ce-prog"><i id="ceBar"></i></div><p id="ceMsg" class="nt-note" style="margin-top:2px"></p></div>' +
+      '<div id="ceOut" class="nt-out"></div>';
+  }
+});
+Object.assign(NET_INIT, { 'chord-estimate': ceInit });
