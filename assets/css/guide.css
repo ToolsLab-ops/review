@@ -43,7 +43,7 @@
 .hm-res a { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; padding: 10px 14px; text-decoration: none; color: var(--text); border-top: 1px solid var(--border); }
 .hm-res a:first-child { border-top: 0; }
 .hm-res a:hover, .hm-res a:focus { background: var(--blue-lt); }
-.hm-k { grid-row: span 2; align-self: center; font-size: .68rem; font-weight: 700; color: var(--blue); background: var(--blue-lt); border-radius: 6px; padding: 2px 6px; }
+.hm-k { grid-row: span 2; align-self: center; font-size: .68rem; font-weight: 700; color: var(--blue-d); background: var(--blue-lt); border-radius: 6px; padding: 2px 6px; }
 .hm-n { font-weight: 700; font-size: .9rem; }
 .hm-d { font-size: .76rem; color: var(--muted); }
 .hm-none { margin: 0; padding: 12px 14px; font-size: .84rem; color: var(--muted); }

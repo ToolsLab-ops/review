@@ -116,7 +116,7 @@ layout: null
   <section class="tp-embed-section" aria-labelledby="embedTitle">
     <h2 id="embedTitle">このツールをあなたのサイトに設置する</h2>
     <p>下のコードをブログやWebサイトに貼り付けると、このツールをそのまま使えます。WordPressでは「カスタムHTML」ブロックに貼り付けてください。無料で、登録も不要です。</p>
-    <textarea id="embedCode" class="tp-embed-code" rows="6" readonly>{{ embed_code | escape }}</textarea>
+    <textarea id="embedCode" class="tp-embed-code" rows="6" readonly aria-label="埋め込み用のコード">{{ embed_code | escape }}</textarea>
     <div class="tp-embed-actions"><button type="button" id="embedCopy" class="tp-embed-btn">コードをコピー</button><span id="embedCopied" class="tp-embed-msg" hidden>コピーしました</span></div>
     <ul class="tp-embed-terms">
       <li>設置したツールに広告は表示されません。ツールの下に「Powered by ToolsLab.」のリンクが表示されます。</li>
@@ -150,6 +150,7 @@ layout: null
 <script src="{{ '/assets/js/tool-page.js' | relative_url }}?v={{ site.time | date: '%Y%m%d%H%M' }}"></script>
 {% if page.cat == "network" %}<script>window.NET_STEPS = { domain: {{ site.data.net_steps.domain | jsonify }}, ip: {{ site.data.net_steps.ip | jsonify }} };</script>
 <script src="{{ '/assets/js/net-seq.js' | relative_url }}?v={{ site.time | date: '%Y%m%d%H%M' }}"></script>{% endif %}
+{% include a11y.html %}
 {% include analytics.html %}
 </body>
 </html>

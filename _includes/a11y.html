@@ -1,0 +1,16 @@
+<script>
+// 横にスクロールする表・枠を、キーボード（Tab）でも動かせるようにする
+function tlA11yScroll() {
+  var els = document.querySelectorAll('table,pre,figure,div');
+  for (var i = 0; i < els.length; i++) {
+    var el = els[i];
+    if (el.hasAttribute('tabindex') || el.scrollWidth <= el.clientWidth) continue;
+    var ox = getComputedStyle(el).overflowX;
+    if (ox !== 'auto' && ox !== 'scroll') continue;
+    if (el.querySelector('a[href],button,input,select,textarea,[tabindex]')) continue;
+    el.setAttribute('tabindex', '0');
+    if (el.tagName !== 'TABLE' && !el.getAttribute('role')) { el.setAttribute('role', 'region'); el.setAttribute('aria-label', '横にスクロールできる表'); }
+  }
+}
+window.addEventListener('load', tlA11yScroll);
+</script>
