@@ -52,6 +52,8 @@ ip:
     label: HTTPヘッダー
     why: Serverヘッダーなどから、動いているソフトやロードバランサーの種類が分かることがあります。
 others:
+  - threat-ip
+  - dmarc-report
   - my-ip
   - port-check
   - ip-info
