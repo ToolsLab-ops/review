@@ -12,13 +12,6 @@ image: /assets/images/kakuteishinkoku-hikaku.jpg
 
 本記事にはプロモーションが含まれます。
 
-<figure style="margin: 2rem 0; text-align: center;">
-  <img src="https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=800&q=75&auto=format&fit=crop"
-       alt="確定申告・税務・会計ソフト比較"
-       style="width: 100%; max-width: 720px; border-radius: 10px; box-shadow: 0 2px 12px rgba(0,0,0,0.12);">
-  <figcaption style="font-size: 0.8rem; color: #888; margin-top: 0.5rem;">Photo: <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a></figcaption>
-</figure>
-
 ## 【結論】副業者におすすめの確定申告ツールはこれ
 
 副業の所得（収入から経費を引いた額）が年間20万円を超えたら確定申告が必要です。ツール選びで迷っている方のために、先に結論をお伝えします。
