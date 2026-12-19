@@ -220,3 +220,8 @@ a { color: inherit; }
   .footer-links a { margin: 0 10px; }
   .post-header { padding: 28px 0 24px; }
 }
+
+/* アクセシビリティ（2026-12-19）: 記事内の白文字ボタンの地色を、明暗差4.5以上の濃さにそろえる（色味は同系統） */
+.post-content a[style*="background:#3b82f6"] { background: #2563eb !important; }
+.post-content a[style*="background:#f59e0b"] { background: #b45309 !important; }
+.post-content a[style*="background:#22c55e"], .post-content a[style*="background:#16a34a"] { background: #15803d !important; }

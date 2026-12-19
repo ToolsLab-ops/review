@@ -105,7 +105,7 @@ const SECTION_LABELS = { global:'🌐 グローバル', money:'💰 お金・計
 const ADS = {
   tax: [
     { icon:'🧮', title:'freee会計', sub:'確定申告・帳簿付けをまるごと自動化', pr:'#2563eb', cta:'無料で試す', url:'https://px.a8.net/svt/ejp?a8mat=4B3R2V+FLFW3E+3SPO+9FL80Y', img:'https://www15.a8.net/0.gif?a8mat=4B3R2V+FLFW3E+3SPO+9FL80Y' },
-    { icon:'📗', title:'やよいの青色申告 オンライン', sub:'初年度無料・シンプル操作で青色申告控除', pr:'#f59e0b', cta:'1年間無料で試す', url:'https://px.a8.net/svt/ejp?a8mat=4B3R2V+FM1BP6+35XE+5YJRM', img:'https://www12.a8.net/0.gif?a8mat=4B3R2V+FM1BP6+35XE+5YJRM' }
+    { icon:'📗', title:'やよいの青色申告 オンライン', sub:'初年度無料・シンプル操作で青色申告控除', pr:'#b45309', cta:'1年間無料で試す', url:'https://px.a8.net/svt/ejp?a8mat=4B3R2V+FM1BP6+35XE+5YJRM', img:'https://www12.a8.net/0.gif?a8mat=4B3R2V+FM1BP6+35XE+5YJRM' }
   ]
 };
 
