@@ -22,7 +22,15 @@ defaults:
       type: "tools"
     values:
       layout: "tool"
+  - scope:
+      path: ""
+      type: "guides"
+    values:
+      layout: "guide"
 collections:
   tools:
     output: true
     permalink: /tools/:name/
+  guides:
+    output: true
+    permalink: /guides/:name/

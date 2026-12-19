@@ -51,7 +51,7 @@ description: DNS・ドメイン期限・SSL証明書・HTTPS接続・リダイ�
   </script>
 </head>
 <body>
-{% include tp-header.html %}
+{% include tp-header.html active="network" %}
 <div class="tp-wrap">
   <nav class="tp-breadcrumb" aria-label="パンくずリスト">
     <a href="{{ '/' | relative_url }}">ToolsLab.</a><span>›</span><a href="{{ '/tools/' | relative_url }}">無料ツール一覧</a><span>›</span><span>ネットワーク・セキュリティ診断</span>
@@ -178,5 +178,6 @@ description: DNS・ドメイン期限・SSL証明書・HTTPS接続・リダイ�
   setup('nsIpForm', 'nsIp', 'nsIpHint', 'ip', 'nsIp', 'IPv4・IPv6のどちらにも対応しています。');
 })();
 </script>
+{% include analytics.html %}
 </body>
 </html>

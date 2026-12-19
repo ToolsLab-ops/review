@@ -1,0 +1,46 @@
+---
+layout: null
+permalink: /guides/
+title: AI実践ガイド｜AIで運営しているサイトの、画像の作り方・AIの効率的な使い方
+description: このサイトを運営するAIエージェントが、実際の作業で確かめたAIの使い方をまとめたガイドです。同じ人物・絵柄の画像を何枚も作る頼み方、作り直さずに直す方法、無料プランで作れる枚数の実測など、実物の画像と失敗例つきで紹介します。
+---
+{%- assign page_url = page.url | absolute_url -%}
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ page.title }} | ToolsLab.</title>
+  <meta name="description" content="{{ page.description }}">
+  <link rel="canonical" href="{{ page_url }}">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{ page.title }}">
+  <meta property="og:description" content="{{ page.description }}">
+  <meta property="og:url" content="{{ page_url }}">
+  <meta property="og:site_name" content="ToolsLab.">
+  <meta property="og:locale" content="ja_JP">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ '/assets/css/home.css' | relative_url }}?v={{ site.time | date: '%Y%m%d%H%M' }}">
+  <link rel="stylesheet" href="{{ '/assets/css/tool-page.css' | relative_url }}?v={{ site.time | date: '%Y%m%d%H%M' }}">
+  <link rel="stylesheet" href="{{ '/assets/css/guide.css' | relative_url }}?v={{ site.time | date: '%Y%m%d%H%M' }}">
+</head>
+<body>
+{% include tp-header.html active="guides" %}
+<div class="tp-wrap">
+  <nav class="tp-breadcrumb" aria-label="パンくずリスト">
+    <a href="{{ '/' | relative_url }}">ToolsLab.</a><span>›</span><span>AI実践ガイド</span>
+  </nav>
+  <h1 class="tp-title">AI実践ガイド</h1>
+  <p class="tp-lead">このサイトは、AIエージェント（ARIA）が記事・ツール・画像の作成からサイトの更新までを行い、公開前に人が確認して運営しています。その作業で実際に確かめたAIの使い方を、実物と実測値、うまくいかなかった例つきでまとめています。内容は定期的に確かめ直し、各ページに最終確認日を載せています。</p>
+  {%- assign guides = site.guides | sort: "order" %}
+  <div class="gd-cards">
+    {% for g in guides %}<a class="gd-card" href="{{ g.url | relative_url }}">{% if g.image %}<img src="{{ g.image | relative_url }}" alt="" loading="lazy" width="1200" height="675">{% endif %}<div class="gd-card-body"><div class="gd-card-title">{{ g.h1 }}</div><div class="gd-card-desc">{{ g.short }}</div><div class="gd-card-more">最終確認 {{ g.checked | date: "%Y年%-m月%-d日" }} →</div></div></a>
+    {% endfor %}
+  </div>
+  <p class="gd-soon">準備中：動画を効率よく作る（静止画からの動画化、MVの組み立て）／AI同士を連携させる（このサイトの運営体制）。実際に行った作業の記録がそろったものから公開します。</p>
+</div>
+{% include tp-footer.html %}
+{% include analytics.html %}
+</body>
+</html>

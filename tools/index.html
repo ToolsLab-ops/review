@@ -1,8 +1,8 @@
 ---
 layout: null
 permalink: /tools/
-title: 無料ツール一覧｜計算・変換・ネットワーク診断ツール38種をブラウザで
-description: 消費税・手取り・ローン・割り勘などのお金の計算、日付計算、文字数カウント、パスワード生成、QRコード作成、DNS検索・ポート開放確認などのネットワーク診断まで、登録不要で使える無料ツール38種の一覧です。
+title: 無料ツール一覧｜計算・変換・画像・ネットワーク診断ツール39種をブラウザで
+description: 消費税・手取り・ローン・割り勘などのお金の計算、日付計算、文字数カウント、パスワード生成、QRコード作成、画像の縮小、DNS検索・ポート開放確認などのネットワーク診断まで、登録不要で使える無料ツール39種の一覧です。
 ---
 {%- assign page_url = page.url | absolute_url -%}
 <!DOCTYPE html>
@@ -37,7 +37,7 @@ description: 消費税・手取り・ローン・割り勘などのお金の計�
   </script>
 </head>
 <body>
-{% include tp-header.html %}
+{% include tp-header.html active="tools" %}
 <div class="tp-wrap">
   <nav class="tp-breadcrumb" aria-label="パンくずリスト">
     <a href="{{ '/' | relative_url }}">ToolsLab.</a><span>›</span><span>無料ツール一覧</span>
@@ -46,7 +46,7 @@ description: 消費税・手取り・ローン・割り勘などのお金の計�
   <p class="tp-lead">お金の計算、日付の計算、テキスト処理、デザインまで、ブラウザだけで使える無料ツールをまとめています。登録は不要です。</p>
   {%- assign groups = "money:💰 お金・計算|datetime:📅 日時|text:📝 テキスト|design:🎨 デザイン|global:🌐 グローバル|health:💪 健康|network:📡 ネットワーク|fun:🔮 エンタメ" | split: "|" %}
   {% for g in groups %}{% assign parts = g | split: ":" %}{% assign items = sorted | where: "cat", parts[0] %}
-  <section class="tp-hub-section">
+  <section class="tp-hub-section" id="cat-{{ parts[0] }}">
     <h2>{{ parts[1] }}</h2>
     {% if parts[0] == "network" %}<p class="ns-hub-link"><a href="{{ '/tools/network/' | relative_url }}">ドメインを8項目で順番に調べる →</a></p>{% endif %}
     <div class="tp-related-grid">
@@ -57,5 +57,6 @@ description: 消費税・手取り・ローン・割り勘などのお金の計�
   {% endfor %}
 </div>
 {% include tp-footer.html %}
+{% include analytics.html %}
 </body>
 </html>

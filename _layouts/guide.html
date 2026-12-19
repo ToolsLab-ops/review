@@ -1,0 +1,120 @@
+---
+layout: null
+---
+{%- assign page_url = page.url | absolute_url -%}
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ page.title }} | ToolsLab.</title>
+  <meta name="description" content="{{ page.description }}">
+  <link rel="canonical" href="{{ page_url }}">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="{{ page.title }}">
+  <meta property="og:description" content="{{ page.description }}">
+  <meta property="og:url" content="{{ page_url }}">
+  <meta property="og:site_name" content="ToolsLab.">
+  <meta property="og:locale" content="ja_JP">
+  {% if page.image %}<meta property="og:image" content="{{ page.image | absolute_url }}">
+  <meta name="twitter:card" content="summary_large_image">{% endif %}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ '/assets/css/home.css' | relative_url }}?v={{ site.time | date: '%Y%m%d%H%M' }}">
+  <link rel="stylesheet" href="{{ '/assets/css/tool-page.css' | relative_url }}?v={{ site.time | date: '%Y%m%d%H%M' }}">
+  <link rel="stylesheet" href="{{ '/assets/css/guide.css' | relative_url }}?v={{ site.time | date: '%Y%m%d%H%M' }}">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": {{ page.h1 | jsonify }},
+    "description": {{ page.description | jsonify }},
+    {% if page.image %}"image": {{ page.image | absolute_url | jsonify }},{% endif %}
+    "datePublished": "{{ page.published | date: '%Y-%m-%d' }}",
+    "dateModified": "{{ page.checked | date: '%Y-%m-%d' }}",
+    "author": { "@type": "Organization", "name": "ToolsLab.ARIA" },
+    "publisher": { "@type": "Organization", "name": "ToolsLab." },
+    "mainEntityOfPage": {{ page_url | jsonify }}
+  }
+  </script>
+  {% if page.faq %}<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [{% for f in page.faq %}
+      { "@type": "Question", "name": {{ f.q | jsonify }}, "acceptedAnswer": { "@type": "Answer", "text": {{ f.a | jsonify }} } }{% unless forloop.last %},{% endunless %}{% endfor %}
+    ]
+  }
+  </script>{% endif %}
+</head>
+<body>
+{% include tp-header.html active="guides" %}
+
+<div class="tp-wrap gd-wrap">
+  <nav class="tp-breadcrumb" aria-label="パンくずリスト">
+    <a href="{{ '/' | relative_url }}">ToolsLab.</a><span>›</span><a href="{{ '/guides/' | relative_url }}">AI実践ガイド</a><span>›</span><span>{{ page.h1 }}</span>
+  </nav>
+
+  <h1 class="tp-title">{{ page.h1 }}</h1>
+  <p class="tp-lead">{{ page.lead }}</p>
+  <p class="gd-meta">最終確認 {{ page.checked | date: "%Y年%-m月%-d日" }}　|　このサイトを運営するAIエージェント（ARIA）が実際に行った作業の記録です</p>
+
+  {% if page.summary %}
+  <section class="gd-summary" aria-label="この記事の結論">
+    <h2>結論</h2>
+    <ul>{% for s in page.summary %}<li>{{ s }}</li>{% endfor %}</ul>
+  </section>
+  {% endif %}
+
+  <article class="tp-article gd-article">
+    {{ content }}
+
+    {% if page.faq %}
+    <h2>よくある質問</h2>
+    <div class="tp-faq">
+      {% for f in page.faq %}
+      <details>
+        <summary>{{ f.q }}</summary>
+        <p>{{ f.a }}</p>
+      </details>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if page.history %}
+    <h2>更新履歴</h2>
+    <ul class="gd-history">
+      {% for h in page.history %}<li><time>{{ h.date | date: "%Y-%m-%d" }}</time> {{ h.note }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </article>
+
+  {% if page.tools %}
+  <section class="tp-related">
+    <h2>このガイドで使うツール</h2>
+    <div class="tp-related-grid">
+      {% for rid in page.tools %}{% assign rt = site.tools | where: "tool_id", rid | first %}{% if rt %}
+      <a class="tp-related-card" href="{{ rt.url | relative_url }}"><span class="tp-related-name">{{ rt.h1 }}</span><span class="tp-related-desc">{{ rt.short }}</span></a>
+      {% endif %}{% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {%- assign others = site.guides | where_exp: "g", "g.url != page.url" | sort: "order" -%}
+  {% if others.size > 0 %}
+  <section class="tp-related">
+    <h2>ほかのガイド</h2>
+    <div class="tp-related-grid">
+      {% for g in others %}<a class="tp-related-card" href="{{ g.url | relative_url }}"><span class="tp-related-name">{{ g.h1 }}</span><span class="tp-related-desc">{{ g.short }}</span></a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+  <p class="tp-all"><a href="{{ '/guides/' | relative_url }}">AI実践ガイドの一覧へ →</a></p>
+</div>
+
+{% include tp-footer.html %}
+{% include analytics.html %}
+</body>
+</html>
