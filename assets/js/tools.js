@@ -18,7 +18,6 @@ const TOOLS = [
 
 
 
-  { id:'bpm',         cat:'fun',      icon:'🎵', name:'メトロノーム＆コード進行プレーヤー', desc:'BPM・拍子設定＋王道進行など8種のコード再生' },
 
 
 
